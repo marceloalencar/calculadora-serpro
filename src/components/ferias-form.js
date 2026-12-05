@@ -16,17 +16,18 @@ const campoNumero = (id, rotulo, valor, atualizar, props = {}) => (
   </Campo>
 );
 
-// Férias: adiantamento (1/3 e abono) e mês de gozo, na folha mensal.
+// Férias (adiantamento e mês de gozo) e 1ª parcela do 13º na folha mensal.
 export default function FeriasForm({
   diasFerias,
   diasFeriasPeriodo,
   diasFeriasVendidos,
   mediaHorasExtrasFerias,
+  primeiraParcela13,
   atualizar,
 }) {
   return (
     <Secao
-      titulo="Férias"
+      titulo="Férias e 13º"
       subtitulo="O 1/3 e o abono são pagos no mês anterior às férias; o salário de férias, no mês em que elas acontecem"
     >
       {campoNumero("diasFeriasPeriodo", "Adiantamento: dias de férias", diasFeriasPeriodo, atualizar, { max: 30 })}
@@ -40,6 +41,15 @@ export default function FeriasForm({
           { step: 0.01 }
         )}
       {campoNumero("diasFerias", "Dias de férias neste mês", diasFerias, atualizar, { max: 30 })}
+
+      <Campo id="primeiraParcela13" rotulo="1ª parcela do 13º neste mês">
+        <input
+          id="primeiraParcela13"
+          type="checkbox"
+          checked={primeiraParcela13}
+          onChange={() => atualizar({ primeiraParcela13: !primeiraParcela13 })}
+        />
+      </Campo>
     </Secao>
   );
 }

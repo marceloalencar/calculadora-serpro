@@ -53,6 +53,8 @@ export function calcularIRRF(
     dependentes = 0,
     previdenciaComplementar = 0,
     pensaoAlimenticia = 0,
+    // O desconto simplificado não vale no 13º (tributação exclusiva)
+    permitirSimplificado = true,
   },
   tabela = tabelaVigente()
 ) {
@@ -61,7 +63,8 @@ export function calcularIRRF(
   const deducaoDependentes = dependentes * irrf.deducaoDependente;
   const deducoesLegais =
     inss + deducaoDependentes + previdenciaComplementar + pensaoAlimenticia;
-  const usouSimplificado = irrf.descontoSimplificado > deducoesLegais;
+  const usouSimplificado =
+    permitirSimplificado && irrf.descontoSimplificado > deducoesLegais;
   const deducoes = usouSimplificado ? irrf.descontoSimplificado : deducoesLegais;
 
   const base = Math.max(rendimentos - deducoes, 0);

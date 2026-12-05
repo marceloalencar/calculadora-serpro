@@ -59,6 +59,14 @@ export default function Remuneracao({ remuneracao }) {
             colorClass="text-emerald-600"
           />
         )}
+
+        {remuneracao.parcela13 !== "0,00" && (
+          <CardItem
+            title="13º - 1ª parcela:"
+            value={`R$ ${remuneracao.parcela13}`}
+            colorClass="text-emerald-600"
+          />
+        )}
       </dl>
     </div>
   </div>

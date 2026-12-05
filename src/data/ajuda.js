@@ -114,6 +114,10 @@ export const ajuda = {
     texto:
       "Quando o acordo coletivo é assinado depois da data-base (maio), a folha continua com a tabela antiga e a diferença é paga depois, de uma vez. Cada verba do retroativo é a diferença mensal entre o valor novo e o antigo vezes os meses em atraso; Serpros, sindicato e tíquete são acertados do mesmo jeito. O IR incide sobre tudo no mês do pagamento. Não há prazo fixo: o atraso depende de quando o acordo é assinado (em 2025 foram 5 meses). Meses com férias têm parte do retroativo tributada à parte, o que o simulador não separa.",
   },
+  folha: {
+    texto:
+      "Mensal: o contracheque do mês, que pode incluir férias e a 1ª parcela do 13º. 13º salário (2ª parcela): a folha própria paga em dezembro, só com o 13º e seus descontos (INSS, Serpros e IR calculados à parte).",
+  },
   diasFeriasPeriodo: {
     texto:
       "Dias de férias que vão começar no mês seguinte. No mês anterior às férias (ex.: 08/2026 para férias em 09/2026), o Serpro paga o 1/3 constitucional (ABONO FERIAS ART.7INCISO-XVII) sobre os dias de gozo mais os vendidos: (remuneração + média de horas extras) ÷ 30 × dias ÷ 3. O IR do 1/3 é calculado à parte. Ex.: 15 dias + 10 vendidos, remuneração R$ 12.781,79 e média R$ 265,09 = R$ 3.624,13.",
@@ -129,6 +133,18 @@ export const ajuda = {
   diasFerias: {
     texto:
       "Dias de férias gozados neste mês. O SALARIO FERIAS (remuneração ÷ 30 × dias) sai da linha de salário, então o bruto não muda, mas o IR dele é calculado à parte, com as deduções de INSS e Serpros inteiras nos dois cálculos. Ex.: 15 dias = R$ 6.390,89; IR do mês R$ 301,34 e IR das férias R$ 301,33.",
+  },
+  primeiraParcela13: {
+    texto:
+      "Adiantamento de metade do 13º (salário + GHA + GFE + GFC) ÷ 2, sem descontos: INSS, Serpros e IR do 13º ficam para a 2ª parcela. Em 2025 e 2026 foi pago em junho. Ex.: R$ 12.285,63 ÷ 2 = R$ 6.142,82 (06/2026). O valor pode diferir em 1 centavo do contracheque.",
+  },
+  mediaVariaveis13: {
+    texto:
+      "Média de verbas variáveis do ano, como horas extras (13SAL-FREQUENCIA/AD.TRANSFERENCIA no contracheque). Soma-se ao 13º e entra no INSS, no Serpros e no IR. Ex.: R$ 58,44 em 2025.",
+  },
+  adiantamento13: {
+    texto:
+      "Valor da 1ª parcela já recebida, descontado na 2ª. Em branco, usa metade da remuneração atual; informe o valor real se a tabela mudou entre o adiantamento e dezembro (em 2025: R$ 5.496,78, pago com as tabelas antigas).",
   },
   reajuste: {
     texto:

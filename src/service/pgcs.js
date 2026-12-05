@@ -7,6 +7,7 @@ import { dadosDoPeriodo, periodos } from "@/data/periodos";
 import { formatarNumero, formatarPercentual } from "@/util/formato";
 import { calcularHoraExtra, formatarMinutos } from "./hora-extra";
 import { calcularFerias, descontarDiasDeFerias } from "./ferias";
+import { arredondarFolha } from "@/util/arredondamento";
 
 const arredondar = (valor) => Math.round(valor * 100) / 100;
 
@@ -51,12 +52,34 @@ export class PGCS {
     diasFeriasPeriodo = 0,
     diasFeriasVendidos = 0,
     mediaHorasExtrasFerias = 0,
+    primeiraParcela13 = false,
+    folha = "mensal",
+    mediaVariaveis13 = 0,
+    adiantamento13 = "",
     // Uso interno: força outra tabela de carreira (cálculo do retroativo)
     _carreira,
   }) {
     const dadosDoMes = dadosDoPeriodo(periodo);
     const { periodo: dadosPeriodo, tributos: tabela, vrs } = dadosDoMes;
     const carreira = _carreira ?? dadosDoMes.carreira;
+
+    if (folha === "decimoTerceiro") {
+      return this._calcularDecimoTerceiro({
+        nivel,
+        classe,
+        degrau,
+        gfeIndex,
+        gfcIndex,
+        reajuste,
+        percentualSerpros,
+        idadeSerpros,
+        dependentes,
+        mediaVariaveis13,
+        adiantamento13,
+        dadosDoMes,
+        carreira,
+      });
+    }
 
     let base = this.calculadora.calcularBase(carreira.tabelaSalarial, nivel, degrau);
     let gfe = carreira.gfe[gfeIndex] ?? 0;
@@ -155,6 +178,9 @@ export class PGCS {
     );
     const extrasFerias = arredondar(ferias.terco + ferias.reflexo + ferias.abono);
 
+    //13º - 1ª PARCELA (adiantamento sem descontos)
+    const parcela13 = primeiraParcela13 ? arredondarFolha(remuneracaoFixa / 2) : 0;
+
     //SERPROS
     if (idadeSerpros) {
       // Cada contribuição é arredondada nos centavos, como no contracheque
@@ -205,7 +231,7 @@ export class PGCS {
       },
     });
     const brutoComRetroativo = arredondar(totalBruto + retroativo.proventos);
-    const brutoTotal = arredondar(brutoComRetroativo + extrasFerias);
+    const brutoTotal = arredondar(brutoComRetroativo + extrasFerias + parcela13);
 
     //TRIBUTOS
     // INSS do mês sobre a remuneração do mês; o do retroativo é a diferença
@@ -214,7 +240,7 @@ export class PGCS {
     // calculado à parte, e as deduções (INSS, Serpros e dependentes) entram
     // inteiras nos dois cálculos (confere com contracheque: 301,34 + 301,33).
     const fgts = calcularFGTS(
-      arredondar(brutoComRetroativo + ferias.terco + ferias.reflexo),
+      arredondar(brutoComRetroativo + ferias.terco + ferias.reflexo + parcela13),
       tabela
     );
     const dadosInss = calcularINSS(
@@ -294,6 +320,11 @@ export class PGCS {
           rotulo: "Férias - reflexo das horas extras",
           valor: ferias.reflexo,
           regra: `${ferias.periodo} dias × média R$ ${f(ferias.media)} ÷ 30`,
+        },
+        {
+          rotulo: "13º salário - 1ª parcela",
+          valor: parcela13,
+          regra: `Metade de R$ ${f(remuneracaoFixa)}, sem descontos`,
         },
         ...horasExtras.map((he) => ({
           rotulo: `Hora extra ${he.percentual}%`,
@@ -431,6 +462,7 @@ export class PGCS {
     };
 
     return {
+      folha: "mensal",
       remuneracao: {
         base: f(base),
         liquido: f(liquido),
@@ -443,6 +475,7 @@ export class PGCS {
         resumo: f(brutoTotal),
         horasExtras: f(totalHorasExtras),
         ferias: f(extrasFerias),
+        parcela13: f(parcela13),
         retroativo: f(retroativo.proventos),
       },
 
@@ -480,6 +513,7 @@ export class PGCS {
         bruto: brutoTotal,
         horasExtras: totalHorasExtras,
         ferias: extrasFerias,
+        parcela13,
         retroativo: retroativo.proventos,
         descontos: totalDeducoes,
         liquido,
@@ -589,6 +623,202 @@ export class PGCS {
       alimentacao: arredondar(
         arredondar(novo.alimentacao - antigo.alimentacao) * meses
       ),
+    };
+  }
+
+  /**
+   * Folha do 13º salário (2ª parcela, paga em dezembro). Confere com o
+   * contracheque 13/2025 (101-A, GFE 12, Serpros 5%):
+   *   13º = remuneração (salário + GHA + GFE + GFC) + média de variáveis
+   *   INSS e Serpros (básica e variável) sobre o 13º, calculados à parte
+   *   IR exclusivo na fonte, sem desconto simplificado, com a redução da
+   *   Lei 15.270 a partir de 2026; desconta a 1ª parcela já paga.
+   */
+  _calcularDecimoTerceiro({
+    nivel,
+    classe,
+    degrau,
+    gfeIndex,
+    gfcIndex,
+    reajuste,
+    percentualSerpros,
+    idadeSerpros,
+    dependentes,
+    mediaVariaveis13,
+    adiantamento13,
+    dadosDoMes,
+    carreira,
+  }) {
+    const { periodo: dadosPeriodo, tributos: tabela, vrs } = dadosDoMes;
+    const f = formatarNumero;
+
+    let base = this.calculadora.calcularBase(carreira.tabelaSalarial, nivel, degrau);
+    let gfe = carreira.gfe[gfeIndex] ?? 0;
+    let gfc = carreira.gfc[gfcIndex] ?? 0;
+    if (reajuste) {
+      base = this.calculadora.aplicarReajuste(base, reajuste);
+      gfe = this.calculadora.aplicarReajuste(gfe, reajuste);
+      gfc = this.calculadora.aplicarReajuste(gfc, reajuste);
+    }
+    base = arredondar(base);
+    gfe = arredondar(gfe);
+    gfc = arredondar(gfc);
+    const gratificao = arredondar(this.calculadora.calcularGratificacao(classe, base));
+    const remuneracao = arredondar(base + gratificao + gfe + gfc);
+    const media = arredondar(Math.max(Number(mediaVariaveis13) || 0, 0));
+    const total = arredondar(remuneracao + media);
+
+    const adiantamentoInformado = adiantamento13 !== "" && adiantamento13 !== undefined;
+    const adiantamento = adiantamentoInformado
+      ? arredondar(Math.max(Number(adiantamento13) || 0, 0))
+      : arredondarFolha(remuneracao / 2);
+
+    const dadosInss = calcularINSS(total, tabela);
+    const inss = dadosInss.valor;
+
+    let dadosSerpros = null;
+    let descontoSerpros = 0;
+    if (idadeSerpros) {
+      const calculo = this.serpros.calculate({
+        idadeSerpros,
+        percentualSerpros,
+        salarioContribuicao: total,
+        vrs,
+      });
+      dadosSerpros = {
+        contribuicaoBasica: arredondar(calculo.contribuicaoBasica),
+        contribuicaoVariavel: arredondar(calculo.contribuicaoVariavel),
+      };
+      descontoSerpros = arredondar(
+        dadosSerpros.contribuicaoBasica + dadosSerpros.contribuicaoVariavel
+      );
+    }
+
+    const dadosIrrf = calcularIRRF(
+      {
+        rendimentos: total,
+        inss,
+        dependentes: Number(dependentes) || 0,
+        previdenciaComplementar: descontoSerpros,
+        permitirSimplificado: false,
+      },
+      tabela
+    );
+    const irpf = dadosIrrf.valor;
+
+    const totalDeducoes = arredondar(irpf + inss + descontoSerpros + adiantamento);
+    const liquido = arredondar(total - totalDeducoes);
+    // FGTS da 2ª parcela: sobre o 13º menos o adiantamento (já depositado)
+    const fgts = calcularFGTS(arredondar(total - adiantamento), tabela);
+
+    const detalhamento = {
+      proventos: [
+        {
+          rotulo: "13º salário",
+          valor: remuneracao,
+          regra: `Salário R$ ${f(base)} + GHA R$ ${f(gratificao)} + GFE R$ ${f(gfe)}` +
+            (gfc > 0 ? ` + GFC R$ ${f(gfc)}` : ""),
+        },
+        {
+          rotulo: "13º - média de variáveis",
+          valor: media,
+          regra: "Informado (13SAL-FREQUENCIA no contracheque)",
+        },
+      ].filter((item) => item.valor > 0),
+      descontos: [
+        {
+          rotulo: "INSS sobre o 13º",
+          valor: inss,
+          regra: `Progressivo sobre R$ ${f(dadosInss.base)}, à parte do mês`,
+        },
+        {
+          rotulo: "IR sobre o 13º",
+          valor: irpf,
+          regra:
+            `${formatarPercentual(dadosIrrf.aliquota)} sobre R$ ${f(dadosIrrf.base)} − R$ ${f(dadosIrrf.parcelaDeduzir)}` +
+            (dadosIrrf.reducao > 0
+              ? ` − redução Lei 15.270 R$ ${f(dadosIrrf.reducao)}`
+              : ""),
+        },
+        dadosSerpros && {
+          rotulo: "Serpros - contribuição básica (13º)",
+          valor: dadosSerpros.contribuicaoBasica,
+          regra: `1% de R$ ${f(total)}`,
+        },
+        dadosSerpros && {
+          rotulo: "Serpros - contribuição variável (13º)",
+          valor: dadosSerpros.contribuicaoVariavel,
+          regra: `${percentualSerpros || 0}% sobre o que excede 8 VRS (8 × R$ ${f(vrs)})`,
+        },
+        {
+          rotulo: "Desconto do adiantamento (1ª parcela)",
+          valor: adiantamento,
+          regra: adiantamentoInformado
+            ? "Informado"
+            : `Metade de R$ ${f(remuneracao)} (paga antes)`,
+        },
+      ].filter((item) => item && item.valor > 0),
+      informacoes: [
+        { rotulo: "Base de cálculo do IR", valor: `R$ ${f(dadosIrrf.base)}` },
+        {
+          rotulo: "Deduções do IR",
+          valor: `R$ ${f(dadosIrrf.deducoes)} (INSS, Serpros e dependentes; sem desconto simplificado)`,
+        },
+        {
+          rotulo: "Alíquota efetiva do IR",
+          valor: formatarPercentual(dadosIrrf.aliquotaEfetiva),
+        },
+        {
+          rotulo: `FGTS (${formatarPercentual(tabela.fgts)}, depositado pela empresa)`,
+          valor: `R$ ${f(fgts)}`,
+        },
+        { rotulo: "Período de referência", valor: dadosPeriodo.rotulo },
+        { rotulo: "Tabela salarial", valor: carreira.descricao },
+        { rotulo: "Tabelas de INSS e IR", valor: tabela.descricao },
+      ],
+    };
+
+    return {
+      folha: "decimoTerceiro",
+      remuneracao: {
+        base: f(base),
+        liquido: f(liquido),
+        gratificao: f(gratificao),
+        gratificacaoPerc: this.calculadora.p_gratificacao[classe] * 100,
+        gfe: f(gfe),
+        gfeIndex,
+        gfc: f(gfc),
+        gfcIndex,
+        resumo: f(total),
+        horasExtras: f(0),
+        retroativo: f(0),
+        ferias: f(0),
+        parcela13: f(0),
+      },
+      deducoes: {
+        irpf: f(irpf),
+        irFerias: f(0),
+        inss: f(inss),
+        serpros: f(descontoSerpros),
+        resumo: f(totalDeducoes),
+      },
+      outros: { alimentacao: f(0), fgts: f(fgts), fgtsPerc: tabela.fgts * 100 },
+      totais: f(liquido),
+      vigenciaTributos: tabela.descricao,
+      periodo: dadosPeriodo,
+      valores: {
+        bruto: total,
+        horasExtras: 0,
+        retroativo: 0,
+        ferias: 0,
+        parcela13: 0,
+        descontos: totalDeducoes,
+        liquido,
+        alimentacao: 0,
+        recebido: liquido,
+        fgts,
+      },
+      detalhamento,
     };
   }
 

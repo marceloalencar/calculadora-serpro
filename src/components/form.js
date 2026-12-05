@@ -3,6 +3,7 @@
 import { PGCS } from "@/service/pgcs";
 import Campo, { Secao, classeInput, classeSelect } from "./campo";
 import { formatarMinutos } from "@/service/hora-extra";
+import DecimoTerceiroForm from "./decimo-terceiro-form";
 import FeriasForm from "./ferias-form";
 import PlanoSaudeForm from "./plano-saude-form";
 import SerprosForm from "./serpros-form";
@@ -33,11 +34,16 @@ export default function CalcForm({ parametros, atualizar }) {
     reajuste,
     periodo,
     retroativoMeses,
+    folha,
     diasFerias,
     diasFeriasPeriodo,
     diasFeriasVendidos,
     mediaHorasExtrasFerias,
+    primeiraParcela13,
+    mediaVariaveis13,
+    adiantamento13,
   } = parametros;
+  const mensal = folha !== "decimoTerceiro";
   const retroativo = pgcs.periodos.find((p) => p.inicio === periodo)?.retroativo;
 
   return (
@@ -56,6 +62,18 @@ export default function CalcForm({ parametros, atualizar }) {
                   {p.rotulo}
                 </option>
               ))}
+            </select>
+          </Campo>
+
+          <Campo id="folha" rotulo="Folha" largura="w-56">
+            <select
+              id="folha"
+              className={classeSelect}
+              onChange={(e) => atualizar({ folha: e.target.value })}
+              value={folha}
+            >
+              <option value="mensal">Mensal</option>
+              <option value="decimoTerceiro">13º salário (2ª parcela)</option>
             </select>
           </Campo>
         </Secao>
@@ -139,22 +157,26 @@ export default function CalcForm({ parametros, atualizar }) {
             />
           </Campo>
 
-          <Campo id="alimentacao" rotulo="Alimentação">
-            <input
-              id="alimentacao"
-              type="checkbox"
-              checked={checkAlimentacao}
-              onChange={() => atualizar({ checkAlimentacao: !checkAlimentacao })}
-            />
-          </Campo>
+          {mensal && (
+            <Campo id="alimentacao" rotulo="Alimentação">
+              <input
+                id="alimentacao"
+                type="checkbox"
+                checked={checkAlimentacao}
+                onChange={() => atualizar({ checkAlimentacao: !checkAlimentacao })}
+              />
+            </Campo>
+          )}
         </Secao>
 
-        <PlanoSaudeForm
-          idade={idade}
-          idadesDependentesPlano={idadesDependentesPlano}
-          pessoasOdontologico={pessoasOdontologico}
-          atualizar={atualizar}
-        />
+        {mensal && (
+          <PlanoSaudeForm
+            idade={idade}
+            idadesDependentesPlano={idadesDependentesPlano}
+            pessoasOdontologico={pessoasOdontologico}
+            atualizar={atualizar}
+          />
+        )}
 
         <SerprosForm
           percentualSerpros={percentualSerpros}
@@ -162,75 +184,90 @@ export default function CalcForm({ parametros, atualizar }) {
           atualizar={atualizar}
         />
 
-        <FeriasForm
-          diasFerias={diasFerias}
-          diasFeriasPeriodo={diasFeriasPeriodo}
-          diasFeriasVendidos={diasFeriasVendidos}
-          mediaHorasExtrasFerias={mediaHorasExtrasFerias}
-          atualizar={atualizar}
-        />
+        {!mensal && (
+          <DecimoTerceiroForm
+            mediaVariaveis13={mediaVariaveis13}
+            adiantamento13={adiantamento13}
+            atualizar={atualizar}
+          />
+        )}
 
-        <Secao titulo="Horas extras" subtitulo="Informe a quantidade em minutos">
-          {[
-            { id: "minutosHoraExtra50", rotulo: "50% (minutos)", valor: minutosHoraExtra50 },
-            { id: "minutosHoraExtra100", rotulo: "100% (minutos)", valor: minutosHoraExtra100 },
-          ].map(({ id, rotulo, valor }) => (
-            <Campo key={id} id={id} rotulo={rotulo}>
+        {mensal && (
+          <FeriasForm
+            diasFerias={diasFerias}
+            diasFeriasPeriodo={diasFeriasPeriodo}
+            diasFeriasVendidos={diasFeriasVendidos}
+            mediaHorasExtrasFerias={mediaHorasExtrasFerias}
+            primeiraParcela13={primeiraParcela13}
+            atualizar={atualizar}
+          />
+        )}
+
+        {mensal && (
+          <Secao titulo="Horas extras" subtitulo="Informe a quantidade em minutos">
+            {[
+              { id: "minutosHoraExtra50", rotulo: "50% (minutos)", valor: minutosHoraExtra50 },
+              { id: "minutosHoraExtra100", rotulo: "100% (minutos)", valor: minutosHoraExtra100 },
+            ].map(({ id, rotulo, valor }) => (
+              <Campo key={id} id={id} rotulo={rotulo}>
+                <input
+                  id={id}
+                  type="number"
+                  min={0}
+                  step={1}
+                  placeholder="0"
+                  className={classeInput}
+                  onChange={(e) => atualizar({ [id]: e.target.value })}
+                  value={valor}
+                />
+                {Number(valor) > 0 && (
+                  <p className="mt-1 text-xs text-gray-500">= {formatarMinutos(valor)}</p>
+                )}
+              </Campo>
+            ))}
+          </Secao>
+        )}
+
+        {mensal && (
+          <Secao titulo="Outros descontos" subtitulo="Sindicato, consignados e demais descontos em folha">
+            <Campo id="sindicato" rotulo="Sindicato">
               <input
-                id={id}
+                id="sindicato"
+                type="checkbox"
+                checked={checkSindicato}
+                onChange={() => atualizar({ checkSindicato: !checkSindicato })}
+              />
+            </Campo>
+
+            {checkSindicato && (
+              <Campo id="percentualSindicato" chaveAjuda="sindicato" rotulo="Sindicato (%)">
+                <input
+                  id="percentualSindicato"
+                  type="number"
+                  min={0}
+                  max={10}
+                  step={0.1}
+                  className={classeInput}
+                  onChange={(e) => atualizar({ percentualSindicato: e.target.value })}
+                  value={percentualSindicato}
+                />
+              </Campo>
+            )}
+
+            <Campo id="outrosDescontos" rotulo="Outros (R$)" largura="w-32">
+              <input
+                id="outrosDescontos"
                 type="number"
                 min={0}
-                step={1}
-                placeholder="0"
+                step={0.01}
+                placeholder="0,00"
                 className={classeInput}
-                onChange={(e) => atualizar({ [id]: e.target.value })}
-                value={valor}
-              />
-              {Number(valor) > 0 && (
-                <p className="mt-1 text-xs text-gray-500">= {formatarMinutos(valor)}</p>
-              )}
-            </Campo>
-          ))}
-        </Secao>
-
-        <Secao titulo="Outros descontos" subtitulo="Sindicato, consignados e demais descontos em folha">
-          <Campo id="sindicato" rotulo="Sindicato">
-            <input
-              id="sindicato"
-              type="checkbox"
-              checked={checkSindicato}
-              onChange={() => atualizar({ checkSindicato: !checkSindicato })}
-            />
-          </Campo>
-
-          {checkSindicato && (
-            <Campo id="percentualSindicato" chaveAjuda="sindicato" rotulo="Sindicato (%)">
-              <input
-                id="percentualSindicato"
-                type="number"
-                min={0}
-                max={10}
-                step={0.1}
-                className={classeInput}
-                onChange={(e) => atualizar({ percentualSindicato: e.target.value })}
-                value={percentualSindicato}
+                onChange={(e) => atualizar({ outrosDescontos: e.target.value })}
+                value={outrosDescontos}
               />
             </Campo>
-          )}
-
-          <Campo id="outrosDescontos" rotulo="Outros (R$)" largura="w-32">
-            <input
-              id="outrosDescontos"
-              type="number"
-              min={0}
-              step={0.01}
-              placeholder="0,00"
-              className={classeInput}
-              onChange={(e) => atualizar({ outrosDescontos: e.target.value })}
-              value={outrosDescontos}
-            />
-          </Campo>
-        </Secao>
+          </Secao>
+        )}
 
         <Secao titulo="Reajuste e retroativo" subtitulo="Reajuste hipotético e diferenças pagas com atraso">
           <Campo id="reajuste" rotulo="Reajuste (%)">
@@ -244,7 +281,7 @@ export default function CalcForm({ parametros, atualizar }) {
             />
           </Campo>
 
-          {(retroativo || Number(reajuste) > 0) && (
+          {mensal && (retroativo || Number(reajuste) > 0) && (
             <Campo id="retroativoMeses" rotulo="Meses de retroativo" largura="w-64">
               <input
                 id="retroativoMeses"

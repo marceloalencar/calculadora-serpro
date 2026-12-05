@@ -15,6 +15,19 @@ const ABAS = [
 export default function Dashboard({ data }) {
   const [aba, setAba] = useState("resumo");
 
+  // A folha do 13º tem poucas verbas: mostra direto o detalhamento
+  if (data.folha === "decimoTerceiro") {
+    return (
+      <section className="mt-8">
+        <Totais valores={data.valores} />
+        <h3 className="mt-6 text-sm font-semibold text-gray-900">
+          Folha do 13º salário (2ª parcela)
+        </h3>
+        <Detalhamento detalhamento={data.detalhamento} valores={data.valores} />
+      </section>
+    );
+  }
+
   return (
     <section className="mt-8">
       <Totais valores={data.valores} />

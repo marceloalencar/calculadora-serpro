@@ -22,8 +22,12 @@ export const parametrosPadrao = {
   minutosHoraExtra100: "",
   reajuste: "",
   retroativoMeses: "",
+  folha: "mensal",
   diasFerias: "",
   diasFeriasPeriodo: "",
   diasFeriasVendidos: "",
   mediaHorasExtrasFerias: "",
+  primeiraParcela13: false,
+  mediaVariaveis13: "",
+  adiantamento13: "",
 };
