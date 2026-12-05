@@ -71,7 +71,7 @@ export const ajuda = {
     fonte: FONTES.planoSaude,
   },
   odontologico: {
-    texto: "Plano odontológico PAS: valor fixo de R$ 5,33 por mês.",
+    texto: "Plano odontológico PAS: R$ 5,33 por mês por pessoa. Informe quantas pessoas usam o plano (titular + dependentes); 0 = não usa.",
     fonte: FONTES.planoSaude,
   },
   serpros: {

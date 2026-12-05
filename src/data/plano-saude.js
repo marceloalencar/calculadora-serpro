@@ -24,5 +24,6 @@ export const participacaoEmpresa = [590.15, 473.01];
 export const mensalidadeMinima = [168.3, 184.52];
 export const nivelInicioGrupo1 = 105;
 
-// Plano odontológico: valor fixo mensal
+// Plano odontológico: valor fixo mensal por pessoa (titular e dependentes).
+// Contracheque com titular + 1 dependente: R$ 10,66.
 export const odontologico = 5.33;

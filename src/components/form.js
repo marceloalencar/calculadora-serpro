@@ -22,7 +22,7 @@ export default function CalcForm({ parametros, atualizar }) {
     percentualSindicato,
     outrosDescontos,
     idade,
-    checkOdontologico,
+    pessoasOdontologico,
     percentualSerpros,
     idadeSerpros,
     reajuste,
@@ -122,7 +122,7 @@ export default function CalcForm({ parametros, atualizar }) {
 
         <PlanoSaudeForm
           idade={idade}
-          checkOdontologico={checkOdontologico}
+          pessoasOdontologico={pessoasOdontologico}
           atualizar={atualizar}
         />
 

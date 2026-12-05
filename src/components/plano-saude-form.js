@@ -2,7 +2,7 @@ import Campo, { Secao, classeInput } from "./campo";
 
 const IDADE_PADRAO = 36;
 
-export default function PlanoSaudeForm({ idade, checkOdontologico, atualizar }) {
+export default function PlanoSaudeForm({ idade, pessoasOdontologico, atualizar }) {
   // O plano está ativo quando há uma idade informada
   const checkPlano = idade !== undefined;
 
@@ -32,12 +32,19 @@ export default function PlanoSaudeForm({ idade, checkOdontologico, atualizar }) 
         </Campo>
       )}
 
-      <Campo id="plano_odontologico" chaveAjuda="odontologico" rotulo="Odontológico">
+      <Campo id="plano_odontologico" chaveAjuda="odontologico" rotulo="Odontológico (pessoas)">
         <input
           id="plano_odontologico"
-          type="checkbox"
-          checked={checkOdontologico}
-          onChange={() => atualizar({ checkOdontologico: !checkOdontologico })}
+          type="number"
+          min={0}
+          step={1}
+          className={classeInput}
+          onChange={(e) =>
+            atualizar({
+              pessoasOdontologico: Math.max(Math.floor(Number(e.target.value)), 0),
+            })
+          }
+          value={pessoasOdontologico}
         />
       </Campo>
     </Secao>

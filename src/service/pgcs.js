@@ -33,7 +33,7 @@ export class PGCS {
     percentualSerpros,
     idadeSerpros,
     checkAlimentacao,
-    checkOdontologico,
+    pessoasOdontologico = 0,
     dependentes = 0,
     checkSindicato = false,
     percentualSindicato = dados.sindicato.percentual,
@@ -82,8 +82,11 @@ export class PGCS {
     }
 
     //Plano odontologico
-    if (checkOdontologico) {
-      descontoOdontologico = this.planoSaude.odontologico;
+    const pessoasOdonto = Math.max(Math.floor(Number(pessoasOdontologico) || 0), 0);
+    if (pessoasOdonto > 0) {
+      descontoOdontologico = arredondar(
+        this.planoSaude.odontologico * pessoasOdonto
+      );
     }
 
     const totalBruto = arredondar(base + gratificao + gfe + gfc);
@@ -196,10 +199,10 @@ export class PGCS {
           valor: decontoPlanoSaude,
           regra: `Mensalidade R$ ${f(dadosPlano.mensalidade)} − participação R$ ${f(dadosPlano.participacao)}`,
         },
-        checkOdontologico && {
+        pessoasOdonto > 0 && {
           rotulo: "Plano odontológico (PAS)",
           valor: descontoOdontologico,
-          regra: "Valor fixo",
+          regra: `${pessoasOdonto} × R$ ${f(this.planoSaude.odontologico)}`,
         },
         checkAlimentacao && {
           rotulo: "Auxílio-alimentação (participação)",

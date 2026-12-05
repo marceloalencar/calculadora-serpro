@@ -11,7 +11,7 @@ export const parametrosPadrao = {
   percentualSindicato: 1.5,
   outrosDescontos: "",
   idade: undefined,
-  checkOdontologico: false,
+  pessoasOdontologico: 0,
   percentualSerpros: undefined,
   idadeSerpros: undefined,
   reajuste: "",

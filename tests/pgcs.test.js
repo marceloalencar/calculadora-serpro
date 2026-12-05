@@ -15,7 +15,7 @@ const contracheque = {
   percentualSerpros: 5,
   idadeSerpros: 27,
   checkAlimentacao: true,
-  checkOdontologico: true,
+  pessoasOdontologico: 1,
 };
 
 describe("arredondamento", () => {
@@ -111,5 +111,17 @@ describe("detalhamento", () => {
       "INSS",
       "Imposto de Renda (IRRF)",
     ]);
+  });
+});
+
+describe("plano odontológico", () => {
+  it.each([
+    [0, "0,00"],
+    [1, "5,33"],
+    [2, "10,66"], // titular + 1 dependente (confere com contracheque)
+    [3, "15,99"],
+  ])("%i pessoa(s): R$ %s", (pessoas, valor) => {
+    const r = pgcs.calculate({ ...contracheque, pessoasOdontologico: pessoas });
+    expect(r.deducoes.planoOdontologico).toBe(valor);
   });
 });

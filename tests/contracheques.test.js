@@ -18,7 +18,7 @@ const mesNormal = () =>
     percentualSerpros: 5,
     idadeSerpros: 27,
     checkAlimentacao: true,
-    checkOdontologico: true,
+    pessoasOdontologico: 1,
     dependentes: 0,
   });
 
