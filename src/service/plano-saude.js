@@ -9,25 +9,36 @@ export class PlanoSaude {
   }
 
   /**
-   * Desconto do plano de saúde do titular:
-   * max(mensalidade da faixa etária − participação do Serpro, mínimo),
-   * com as tabelas vigentes na competência.
+   * Desconto do plano de saúde: soma, para cada pessoa (titular e
+   * dependentes), de max(mensalidade − participação do Serpro, mínimo).
    */
-  calculate({ nivel, idade, competencia }) {
+  calculate({ nivel, idades, competencia }) {
     const tabelas = dados.tabelasPlano(competencia);
     const grupo =
       tabelas.participacao.grupos.find((g) => Number(nivel) <= g.ateNivel) ??
       tabelas.participacao.grupos[tabelas.participacao.grupos.length - 1];
-    const mensalidade = tabelas.mensalidade.valores[this._parseFaixa(idade)];
+
+    const pessoas = idades.map((idade, i) => {
+      const faixa = this._parseFaixa(idade);
+      const mensalidade = tabelas.mensalidade.valores[faixa];
+      return {
+        titular: i === 0,
+        idade: Number(idade),
+        faixa: this.faixas[faixa],
+        mensalidade,
+        participacao: grupo.participacao,
+        desconto: arredondar(
+          Math.max(mensalidade - grupo.participacao, grupo.minimo)
+        ),
+      };
+    });
 
     return {
+      pessoas,
       tabelas,
-      mensalidade,
       participacao: grupo.participacao,
       minimo: grupo.minimo,
-      desconto: arredondar(
-        Math.max(mensalidade - grupo.participacao, grupo.minimo)
-      ),
+      desconto: arredondar(pessoas.reduce((t, p) => t + p.desconto, 0)),
     };
   }
 

@@ -33,6 +33,7 @@ export class PGCS {
     gfcIndex = 0,
     reajuste,
     idade,
+    idadesDependentesPlano = [],
     percentualSerpros,
     idadeSerpros,
     checkAlimentacao,
@@ -92,7 +93,7 @@ export class PGCS {
     if (idade !== undefined && idade !== "") {
       dadosPlano = this.planoSaude.calculate({
         nivel,
-        idade,
+        idades: [idade, ...idadesDependentesPlano],
         competencia: dadosPeriodo.inicio,
       });
       decontoPlanoSaude = dadosPlano.desconto;
@@ -238,11 +239,15 @@ export class PGCS {
             valor: dadosSerpros.contribuicaoRisco,
             regra: `Idade na adesão: ${idadeSerpros}`,
           },
-        dadosPlano && {
-          rotulo: "Plano de saúde (PAS)",
-          valor: decontoPlanoSaude,
-          regra: `Mensalidade R$ ${f(dadosPlano.mensalidade)} − participação R$ ${f(dadosPlano.participacao)}`,
-        },
+        ...(dadosPlano
+          ? dadosPlano.pessoas.map((p, i) => ({
+              rotulo: p.titular
+                ? "Plano de saúde (PAS) - titular"
+                : `Plano de saúde (PAS) - dependente ${i}`,
+              valor: p.desconto,
+              regra: `${p.idade} anos: mensalidade R$ ${f(p.mensalidade)} − participação R$ ${f(p.participacao)}`,
+            }))
+          : []),
         pessoasOdonto > 0 && {
           rotulo: "Plano odontológico (PAS)",
           valor: descontoOdontologico,

@@ -71,11 +71,16 @@ export const ajuda = {
   },
   planoSaude: {
     texto:
-      "PAS/Serpro, só o titular: mensalidade da faixa etária menos a participação do Serpro (desde 12/2025: R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
+      "PAS/Serpro: para cada pessoa (titular e dependentes), mensalidade da faixa etária menos a participação do Serpro (desde 12/2025: R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
     fonte: FONTES.planoSaude,
   },
   idade: {
     texto: "Idade do titular, usada para definir a faixa etária da mensalidade.",
+    fonte: FONTES.planoSaude,
+  },
+  dependentesPlano: {
+    texto:
+      "Dependentes no plano de saúde. Cada um paga a mensalidade da sua faixa etária, também com a participação do Serpro. Informe a idade de cada um.",
     fonte: FONTES.planoSaude,
   },
   odontologico: {

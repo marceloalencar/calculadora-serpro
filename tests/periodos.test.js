@@ -98,7 +98,7 @@ describe("contracheque de 04/2026 completo (101-A, período 01/2026 a 04/2026)",
     ["descontos", "Outros descontos", 2596.68],
     ["descontos", "Plano odontológico (PAS)", 10.66],
     ["descontos", "Serpros - contribuição básica", 116.88],
-    ["descontos", "Plano de saúde (PAS)", 442.32],
+    ["descontos", "Plano de saúde (PAS) - titular", 442.32],
   ])("%s: %s = %f", (grupo, rotulo, valor) => {
     expect(linha(grupo, rotulo)).toBe(valor);
   });
@@ -144,6 +144,7 @@ describe("contracheque de 11/2025 (101-A, período 10/2025 a 11/2025)", () => {
     classe: "Classe I",
     gfeIndex: 12,
     idade: 29,
+    idadesDependentesPlano: [27],
     pessoasOdontologico: 2,
     percentualSerpros: 5,
     idadeSerpros: 27,
@@ -169,6 +170,11 @@ describe("contracheque de 11/2025 (101-A, período 10/2025 a 11/2025)", () => {
   ])("%s: %s = %f", (grupo, rotulo, valor) => {
     expect(linha(grupo, rotulo)).toBe(valor);
   });
+
+  it("plano de saúde: titular 29 + dependente 27 anos = 570,11", () => {
+    // Mensalidades de 12/2024 − participação de 09/2025 (456,10)
+    expect(r.deducoes.planoSaude).toBe("570,11");
+  });
 });
 
 describe("contracheque de 12/2025 (101-A, período 12/2025)", () => {
@@ -179,10 +185,19 @@ describe("contracheque de 12/2025 (101-A, período 12/2025)", () => {
     classe: "Classe I",
     gfeIndex: 12,
     idade: 29,
+    idadesDependentesPlano: [27],
     pessoasOdontologico: 2,
     percentualSerpros: 5,
     idadeSerpros: 27,
     checkSindicato: true,
+  });
+
+  it("plano de saúde por pessoa: 442,32 + 295,34 = 737,66", () => {
+    const linhas = r.detalhamento.descontos.filter((l) =>
+      l.rotulo.startsWith("Plano de saúde")
+    );
+    expect(linhas.map((l) => l.valor)).toEqual([442.32, 295.34]);
+    expect(r.deducoes.planoSaude).toBe("737,66");
   });
 
   it.each([
@@ -205,9 +220,18 @@ describe("plano de saúde por período (titular 29 anos, nível 101)", () => {
   ])("%s", (periodo, esperado) => {
     const r = calcular({ periodo, nivel: 101, idade: 29 });
     const valor = r.detalhamento.descontos.find(
-      (l) => l.rotulo === "Plano de saúde (PAS)"
+      (l) => l.rotulo === "Plano de saúde (PAS) - titular"
     ).valor;
     expect(valor).toBeCloseTo(esperado, 2);
+  });
+
+  it("respeita o valor mínimo da mensalidade", () => {
+    // 0 a 18 anos em 12/2025: 748,65 − 590,15 = 158,50 < mínimo 168,30
+    const r = calcular({ periodo: "2025-12", nivel: 101, idade: 29, idadesDependentesPlano: [5] });
+    const dep = r.detalhamento.descontos.find(
+      (l) => l.rotulo === "Plano de saúde (PAS) - dependente 1"
+    );
+    expect(dep.valor).toBe(168.3);
   });
 });
 
@@ -220,6 +244,7 @@ describe("contracheque de 09/2025 (folha ainda com as tabelas de maio/2024)", ()
     classe: "Classe I",
     gfeIndex: 12,
     idade: 28,
+    idadesDependentesPlano: [26],
     pessoasOdontologico: 2,
     percentualSerpros: 5,
     idadeSerpros: 27,
@@ -239,6 +264,12 @@ describe("contracheque de 09/2025 (folha ainda com as tabelas de maio/2024)", ()
     ["descontos", "INSS", 951.62],
   ])("%s: %s = %f", (grupo, rotulo, valor) => {
     expect(linha(grupo, rotulo)).toBe(valor);
+  });
+
+  it("plano de saúde: titular 28 + dependente 26 anos = 456,52", () => {
+    // 2 × (684,36 − 456,10): confirma a mensalidade de 12/2024 (24 a 28 anos)
+    // e a participação de 09/2025 já neste mês
+    expect(r.deducoes.planoSaude).toBe("456,52");
   });
 
   it("IR: 1.127,17 (o salário de férias é tributado à parte)", () => {

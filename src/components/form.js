@@ -23,6 +23,7 @@ export default function CalcForm({ parametros, atualizar }) {
     percentualSindicato,
     outrosDescontos,
     idade,
+    idadesDependentesPlano,
     pessoasOdontologico,
     percentualSerpros,
     idadeSerpros,
@@ -143,6 +144,7 @@ export default function CalcForm({ parametros, atualizar }) {
 
         <PlanoSaudeForm
           idade={idade}
+          idadesDependentesPlano={idadesDependentesPlano}
           pessoasOdontologico={pessoasOdontologico}
           atualizar={atualizar}
         />
