@@ -2,6 +2,8 @@ import { Calculadora } from "./calc";
 import { PlanoSaude } from "./plano-saude";
 import { Serpros } from "./serpros";
 import * as dados from "@/data/pgcs";
+import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
+import { tabelaVigente } from "@/data/tributos";
 
 export class PGCS {
   constructor() {
@@ -28,6 +30,7 @@ export class PGCS {
     idadeSerpros,
     checkAlimentacao,
     checkOdontologico,
+    dependentes = 0,
   }) {
     let base = this.calculadora.calcularBase(nivel, degrau);
     let gratificao = this.calculadora.calcularGratificacao(classe, base);
@@ -75,22 +78,32 @@ export class PGCS {
 
     const gratificacaoPerc = this.calculadora.p_gratificacao[classe];
     const totalBruto = base + gratificao + gfe + gfc;
+    const tabela = tabelaVigente();
 
-    const fgts = this.calculadora.calcularFGTS(totalBruto);
+    const fgts = calcularFGTS(totalBruto, tabela);
 
     //DEDUCOES
-    const irpf = this.calculadora.calcularIRPF(totalBruto, descontoSerpros);
-    const inss = this.calculadora.inss;
-    const totalDeducoes = irpf+deducaoAlimentacao+inss+decontoPlanoSaude+descontoOdontologico+descontoSerpros;
-
-    const liquido =
-      totalBruto -
-      irpf -
-      deducaoAlimentacao -
-      inss -
-      decontoPlanoSaude -
-      descontoOdontologico -
+    const dadosInss = calcularINSS(totalBruto, tabela);
+    const inss = dadosInss.valor;
+    const dadosIrrf = calcularIRRF(
+      {
+        rendimentos: totalBruto,
+        inss,
+        dependentes: Number(dependentes) || 0,
+        previdenciaComplementar: descontoSerpros,
+      },
+      tabela
+    );
+    const irpf = dadosIrrf.valor;
+    const totalDeducoes =
+      irpf +
+      deducaoAlimentacao +
+      inss +
+      decontoPlanoSaude +
+      descontoOdontologico +
       descontoSerpros;
+
+    const liquido = totalBruto - totalDeducoes;
 
     return {
       remuneracao: {
@@ -113,15 +126,21 @@ export class PGCS {
         planoOdontologico: this._formatNumber(descontoOdontologico),
         serpros: this._formatNumber(descontoSerpros),
         resumo: this._formatNumber(totalDeducoes),
+        baseInss: this._formatNumber(dadosInss.base),
+        baseIrpf: this._formatNumber(dadosIrrf.base),
+        aliquotaIrpf: (dadosIrrf.aliquota * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }),
+        aliquotaEfetivaIrpf: this._formatNumber(dadosIrrf.aliquotaEfetiva * 100),
+        reducaoIrpf: this._formatNumber(dadosIrrf.reducao),
       },
 
       outros: {
         alimentacao: this._formatNumber(alimentacao),
         fgts: this._formatNumber(fgts),
-        fgtsPerc: this.calculadora.p_fgts * 100,
+        fgtsPerc: tabela.fgts * 100,
       },
 
       totais: this._formatNumber(liquido + alimentacao),
+      vigenciaTributos: tabela.descricao,
     };
   }
 

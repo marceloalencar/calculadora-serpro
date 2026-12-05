@@ -12,7 +12,7 @@ export default function Deducoes({ deducoes }) {
       <div className="mt-6 border-t border-gray-100">
         <dl className="divide-y divide-gray-100">
           <CardItem
-            title="IRPF:"
+            title={`IRPF (${deducoes.aliquotaIrpf}%):`}
             value={`R$ ${deducoes.irpf}`}
             colorClass="text-red-600"
           />
@@ -47,6 +47,15 @@ export default function Deducoes({ deducoes }) {
             colorClass="text-red-600"
           />
         </dl>
+      </div>
+
+      <div className="mt-2 border-t border-gray-100 pt-2 text-xs text-gray-500 space-y-1">
+        <p>Base INSS: R$ {deducoes.baseInss}</p>
+        <p>Base IRPF: R$ {deducoes.baseIrpf}</p>
+        <p>Alíquota efetiva IRPF: {deducoes.aliquotaEfetivaIrpf}%</p>
+        {deducoes.reducaoIrpf !== "0,00" && (
+          <p>Redução Lei 15.270/2025: R$ {deducoes.reducaoIrpf}</p>
+        )}
       </div>
     </div>
   );
