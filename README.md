@@ -2,6 +2,7 @@
 
 ## Documentação
 
+- [Calendário de atualizações: quais tabelas mudam, onde ficam e em que mês](docs/atualizacoes.md)
 - [PPLR: cálculo, fontes e como atualizar a cada ano](docs/pplr.md)
 
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
