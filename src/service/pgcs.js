@@ -5,6 +5,8 @@ import * as dados from "@/data/pgcs";
 import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
 import { tabelaVigente } from "@/data/tributos";
 
+const arredondar = (valor) => Math.round(valor * 100) / 100;
+
 export class PGCS {
   constructor() {
     this.niveis = Object.keys(dados.tabelaSalarial).map(Number);
@@ -33,31 +35,18 @@ export class PGCS {
     dependentes = 0,
   }) {
     let base = this.calculadora.calcularBase(nivel, degrau);
-    let gratificao = this.calculadora.calcularGratificacao(classe, base);
     let gfe = this.gfe[gfeIndex];
     let gfc = this.gfc[gfcIndex];
-    let decontoPlanoSaude = 0;
-    let descontoOdontologico = 0;
-    let descontoSerpros = 0.0;
     let alimentacao = 0;
-    let deducaoAlimentacao = 0.0;
+    let deducaoAlimentacao = 0;
+    let decontoPlanoSaude = 0;
+    let dadosPlano = null;
+    let descontoOdontologico = 0;
+    let dadosSerpros = null;
+    let descontoSerpros = 0;
 
-    //alimentacao
     if (checkAlimentacao) {
       alimentacao = this.calculadora.alimentacao;
-      deducaoAlimentacao =
-        this.calculadora.calcularDeducaoAlimentacao(alimentacao);
-    }
-
-    //Plano saude
-    if (idade) {
-      const dadosPlano = this.planoSaude.calculate({ idade, nivel });
-      decontoPlanoSaude = dadosPlano.desconto;
-    }
-
-    //Plano odontologico
-    if (checkOdontologico) {
-      descontoOdontologico = this.planoSaude.odontologico;
     }
 
     //REAJUSTE
@@ -66,23 +55,57 @@ export class PGCS {
       alimentacao = this.calculadora.aplicarReajuste(alimentacao, reajuste);
       gfe = this.calculadora.aplicarReajuste(gfe, reajuste);
       gfc = this.calculadora.aplicarReajuste(gfc, reajuste);
-      gratificao = this.calculadora.calcularGratificacao(classe, base);
     }
+    base = arredondar(base);
+    gfe = arredondar(gfe);
+    gfc = arredondar(gfc);
+    alimentacao = arredondar(alimentacao);
+    const gratificao = arredondar(
+      this.calculadora.calcularGratificacao(classe, base)
+    );
+
+    if (checkAlimentacao) {
+      deducaoAlimentacao = arredondar(
+        this.calculadora.calcularDeducaoAlimentacao(alimentacao)
+      );
+    }
+
+    //Plano saude
+    if (idade) {
+      dadosPlano = this.planoSaude.calculate({ idade, nivel });
+      decontoPlanoSaude = arredondar(dadosPlano.desconto);
+    }
+
+    //Plano odontologico
+    if (checkOdontologico) {
+      descontoOdontologico = this.planoSaude.odontologico;
+    }
+
+    const totalBruto = arredondar(base + gratificao + gfe + gfc);
 
     //SERPROS
     if (idadeSerpros) {
-      const salarioContribuicao = base + gratificao + gfe + gfc;
-      const dadosSerpros = this.serpros.calculate({idadeSerpros, percentualSerpros, salarioContribuicao});
-      descontoSerpros = dadosSerpros.desconto;
+      // Cada contribuição é arredondada nos centavos, como no contracheque
+      const calculo = this.serpros.calculate({
+        idadeSerpros,
+        percentualSerpros,
+        salarioContribuicao: totalBruto,
+      });
+      dadosSerpros = {
+        contribuicaoBasica: arredondar(calculo.contribuicaoBasica),
+        contribuicaoVariavel: arredondar(calculo.contribuicaoVariavel),
+        contribuicaoRisco: arredondar(calculo.contribuicaoRisco),
+      };
+      descontoSerpros = arredondar(
+        dadosSerpros.contribuicaoBasica +
+          dadosSerpros.contribuicaoVariavel +
+          dadosSerpros.contribuicaoRisco
+      );
     }
 
-    const gratificacaoPerc = this.calculadora.p_gratificacao[classe];
-    const totalBruto = base + gratificao + gfe + gfc;
+    //TRIBUTOS
     const tabela = tabelaVigente();
-
     const fgts = calcularFGTS(totalBruto, tabela);
-
-    //DEDUCOES
     const dadosInss = calcularINSS(totalBruto, tabela);
     const inss = dadosInss.valor;
     const dadosIrrf = calcularIRRF(
@@ -95,15 +118,18 @@ export class PGCS {
       tabela
     );
     const irpf = dadosIrrf.valor;
-    const totalDeducoes =
+
+    const totalDeducoes = arredondar(
       irpf +
-      deducaoAlimentacao +
       inss +
+      deducaoAlimentacao +
       decontoPlanoSaude +
       descontoOdontologico +
-      descontoSerpros;
+      descontoSerpros
+    );
 
-    const liquido = totalBruto - totalDeducoes;
+    const liquido = arredondar(totalBruto - totalDeducoes);
+    const gratificacaoPerc = this.calculadora.p_gratificacao[classe];
 
     return {
       remuneracao: {
@@ -128,7 +154,9 @@ export class PGCS {
         resumo: this._formatNumber(totalDeducoes),
         baseInss: this._formatNumber(dadosInss.base),
         baseIrpf: this._formatNumber(dadosIrrf.base),
-        aliquotaIrpf: (dadosIrrf.aliquota * 100).toLocaleString("pt-BR", { maximumFractionDigits: 2 }),
+        aliquotaIrpf: (dadosIrrf.aliquota * 100).toLocaleString("pt-BR", {
+          maximumFractionDigits: 2,
+        }),
         aliquotaEfetivaIrpf: this._formatNumber(dadosIrrf.aliquotaEfetiva * 100),
         reducaoIrpf: this._formatNumber(dadosIrrf.reducao),
       },
