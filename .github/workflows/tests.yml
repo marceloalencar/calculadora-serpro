@@ -1,0 +1,31 @@
+# Roda os testes automatizados em pull requests e em pushes para branches
+# diferentes de main (em main, os testes rodam no workflow de deploy,
+# antes do build).
+name: Testes
+
+on:
+  pull_request:
+  push:
+    branches-ignore: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: yarn
+      - name: Install dependencies
+        run: yarn install --frozen-lockfile
+      - name: Run tests
+        run: yarn test
+      - name: Lint
+        run: yarn lint
