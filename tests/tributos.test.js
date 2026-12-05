@@ -78,4 +78,19 @@ describe("FGTS", () => {
   it("calcula 8% da remuneração", () => {
     expect(calcularFGTS(12781.79)).toBe(1022.54);
   });
+
+  it("trunca nos centavos, como no contracheque (8% de 7.096,19 = 567,6952)", () => {
+    expect(calcularFGTS(7096.19)).toBe(567.69);
+  });
+});
+
+describe("arredondamento do IR em empates", () => {
+  it("1.337,765 vira 1.337,77, apesar do ponto flutuante (IR 301,34)", () => {
+    const ir = calcularIRRF({
+      rendimentos: 6390.9,
+      inss: 988.07,
+      previdenciaComplementar: 538.23,
+    });
+    expect(ir.valor).toBe(301.34);
+  });
 });

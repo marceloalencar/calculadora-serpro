@@ -1,6 +1,9 @@
 import { tabelaVigente } from "@/data/tributos";
 
-const arredondar = (valor) => Math.round(valor * 100) / 100;
+// Arredonda nos centavos como na conta decimal: o 1e-6 corrige erros de
+// ponto flutuante em empates (ex.: 4.864,60 × 27,5% = 1.337,765, que em
+// ponto flutuante é 1.337,7649999...).
+const arredondar = (valor) => Math.round(valor * 100 + 1e-6) / 100;
 // Trunca nos centavos (+1e-9 evita erros de ponto flutuante, ex.: 0.29*100)
 const truncar = (valor) => Math.floor(valor * 100 + 1e-9) / 100;
 
@@ -96,6 +99,8 @@ function calcularReducao(rendimentos, imposto, regra) {
   return arredondar(Math.min(Math.max(reducao, 0), imposto));
 }
 
+// FGTS truncado nos centavos, como no contracheque do 13º de 2026
+// (8% de 7.096,19 = 567,6952 → 567,69).
 export function calcularFGTS(remuneracao, tabela = tabelaVigente()) {
-  return arredondar(remuneracao * tabela.fgts);
+  return truncar(remuneracao * tabela.fgts);
 }
