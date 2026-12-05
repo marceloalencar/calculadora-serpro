@@ -29,6 +29,12 @@ export default function CalcForm({ setData }) {
   const [dependentes, setDependentes] = useState(0);
   const [checkAlimentacao, setChekAlimentacao] = useState(true);
 
+  const [checkSindicato, setCheckSindicato] = useState(false);
+  const [percentualSindicato, setPercentualSindicato] = useState(
+    pgcs.percentualSindicatoPadrao
+  );
+  const [outrosDescontos, setOutrosDescontos] = useState("");
+
   const [idade, setIdade] = useState(undefined);
   const [checkOdontologico, setCheckOdontologico] = useState(false);
   const [percentualSerpros, setPercentualSerpros] = useState(undefined);
@@ -50,6 +56,9 @@ export default function CalcForm({ setData }) {
       checkAlimentacao,
       checkOdontologico,
       dependentes,
+      checkSindicato,
+      percentualSindicato,
+      outrosDescontos,
     });
     setData(result);
   }, [
@@ -66,6 +75,9 @@ export default function CalcForm({ setData }) {
     checkAlimentacao,
     checkOdontologico,
     dependentes,
+    checkSindicato,
+    percentualSindicato,
+    outrosDescontos,
   ]);
 
   return (
@@ -204,6 +216,45 @@ export default function CalcForm({ setData }) {
           idadeSerpros={idadeSerpros}
           setIdadeSerpros={setIdadeSerpros}
         />
+
+        <Secao titulo="Outros descontos" subtitulo="Sindicato, consignados e demais descontos em folha">
+          <Campo id="sindicato" rotulo="Sindicato">
+            <input
+              id="sindicato"
+              type="checkbox"
+              checked={checkSindicato}
+              onChange={() => setCheckSindicato(!checkSindicato)}
+            />
+          </Campo>
+
+          {checkSindicato && (
+            <Campo id="percentualSindicato" chaveAjuda="sindicato" rotulo="Sindicato (%)">
+              <input
+                id="percentualSindicato"
+                type="number"
+                min={0}
+                max={10}
+                step={0.1}
+                className={classeInput}
+                onChange={(e) => setPercentualSindicato(e.target.value)}
+                value={percentualSindicato}
+              />
+            </Campo>
+          )}
+
+          <Campo id="outrosDescontos" rotulo="Outros (R$)" largura="w-32">
+            <input
+              id="outrosDescontos"
+              type="number"
+              min={0}
+              step={0.01}
+              placeholder="0,00"
+              className={classeInput}
+              onChange={(e) => setOutrosDescontos(e.target.value)}
+              value={outrosDescontos}
+            />
+          </Campo>
+        </Secao>
 
         <Secao titulo="Simulação" subtitulo="Parâmetros hipotéticos">
           <Campo id="reajuste" rotulo="Reajuste (%)">

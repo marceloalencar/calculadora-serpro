@@ -57,3 +57,9 @@ export const alimentacao = {
   valor: 1375.44,
   participacao: 0.08,
 };
+
+// Contribuição sindical (ex.: SINDPD): percentual sobre o salário base.
+// Confere com contracheque: 1,5% de R$ 10.018,55 = R$ 150,28.
+export const sindicato = {
+  percentual: 1.5,
+};

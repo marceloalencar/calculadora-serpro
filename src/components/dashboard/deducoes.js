@@ -46,6 +46,22 @@ export default function Deducoes({ deducoes }) {
             value={`R$ ${deducoes.serpros}`}
             colorClass="text-red-600"
           />
+
+          {deducoes.sindicato !== "0,00" && (
+            <CardItem
+              title="Sindicato:"
+              value={`R$ ${deducoes.sindicato}`}
+              colorClass="text-red-600"
+            />
+          )}
+
+          {deducoes.outros !== "0,00" && (
+            <CardItem
+              title="Outros descontos:"
+              value={`R$ ${deducoes.outros}`}
+              colorClass="text-red-600"
+            />
+          )}
         </dl>
       </div>
 

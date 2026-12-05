@@ -15,6 +15,7 @@ export class PGCS {
     this.gratificaoes = Object.keys(dados.gratificacoes);
     this.gfe = dados.gfe;
     this.gfc = dados.gfc;
+    this.percentualSindicatoPadrao = dados.sindicato.percentual;
 
     this.calculadora = new Calculadora();
     this.planoSaude = new PlanoSaude();
@@ -34,6 +35,9 @@ export class PGCS {
     checkAlimentacao,
     checkOdontologico,
     dependentes = 0,
+    checkSindicato = false,
+    percentualSindicato = dados.sindicato.percentual,
+    outrosDescontos = 0,
   }) {
     let base = this.calculadora.calcularBase(nivel, degrau);
     let gfe = this.gfe[gfeIndex];
@@ -104,6 +108,15 @@ export class PGCS {
       );
     }
 
+    //SINDICATO
+    const percSindicato = Math.max(Number(percentualSindicato) || 0, 0);
+    const descontoSindicato = checkSindicato
+      ? arredondar(base * (percSindicato / 100))
+      : 0;
+
+    //OUTROS (consignado etc.)
+    const descontoOutros = arredondar(Math.max(Number(outrosDescontos) || 0, 0));
+
     //TRIBUTOS
     const tabela = tabelaVigente();
     const fgts = calcularFGTS(totalBruto, tabela);
@@ -126,7 +139,9 @@ export class PGCS {
       deducaoAlimentacao +
       decontoPlanoSaude +
       descontoOdontologico +
-      descontoSerpros
+      descontoSerpros +
+      descontoSindicato +
+      descontoOutros
     );
 
     const liquido = arredondar(totalBruto - totalDeducoes);
@@ -191,6 +206,16 @@ export class PGCS {
           valor: deducaoAlimentacao,
           regra: `8% de R$ ${f(alimentacao)}`,
         },
+        checkSindicato && {
+          rotulo: "Contribuição sindical",
+          valor: descontoSindicato,
+          regra: `${percSindicato.toLocaleString("pt-BR")}% do salário base`,
+        },
+        descontoOutros > 0 && {
+          rotulo: "Outros descontos",
+          valor: descontoOutros,
+          regra: "Consignados e outros (informado)",
+        },
       ].filter(Boolean),
 
       informacoes: [
@@ -239,6 +264,8 @@ export class PGCS {
         planoSaude: f(decontoPlanoSaude),
         planoOdontologico: f(descontoOdontologico),
         serpros: f(descontoSerpros),
+        sindicato: f(descontoSindicato),
+        outros: f(descontoOutros),
         resumo: f(totalDeducoes),
         baseInss: f(dadosInss.base),
         baseIrpf: f(dadosIrrf.base),

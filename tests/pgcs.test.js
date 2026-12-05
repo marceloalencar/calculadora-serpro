@@ -27,6 +27,47 @@ describe("arredondamento", () => {
   });
 });
 
+describe("sindicato e outros descontos", () => {
+  it("sindicato: 1,5% do salário base (confere com contracheque: 150,28)", () => {
+    const r = pgcs.calculate({ ...contracheque, checkSindicato: true });
+    expect(r.deducoes.sindicato).toBe("150,28");
+  });
+
+  it("sindicato aceita outro percentual", () => {
+    const r = pgcs.calculate({
+      ...contracheque,
+      checkSindicato: true,
+      percentualSindicato: 1,
+    });
+    expect(r.deducoes.sindicato).toBe("100,19");
+  });
+
+  it("sem marcar sindicato não há desconto", () => {
+    const r = pgcs.calculate({ ...contracheque, percentualSindicato: 1.5 });
+    expect(r.deducoes.sindicato).toBe("0,00");
+  });
+
+  it("outros descontos reduzem só o líquido, sem alterar IR e INSS", () => {
+    const sem = pgcs.calculate(contracheque);
+    const com = pgcs.calculate({ ...contracheque, outrosDescontos: "2596.68" });
+    expect(com.deducoes.irpf).toBe(sem.deducoes.irpf);
+    expect(com.deducoes.inss).toBe(sem.deducoes.inss);
+    expect(centavos(sem.valores.liquido - com.valores.liquido)).toBe(2596.68);
+  });
+
+  it("contracheque completo: total de descontos confere", () => {
+    // Soma dos descontos do contracheque de mês sem férias:
+    // 110,04 + 150,28 + 2.186,53 + 410,41 + 988,07 + 5,33 + 442,32
+    // + 2.596,68 + 127,82 = 7.017,48
+    const r = pgcs.calculate({
+      ...contracheque,
+      checkSindicato: true,
+      outrosDescontos: 2596.68,
+    });
+    expect(centavos(r.valores.descontos)).toBe(7017.48);
+  });
+});
+
 describe("reajuste", () => {
   it("o desconto de 8% da alimentação acompanha o valor reajustado", () => {
     const r = pgcs.calculate({ ...contracheque, reajuste: 10 });
@@ -39,6 +80,8 @@ describe("detalhamento", () => {
   const r = pgcs.calculate({
     ...contracheque,
     gfcIndex: 3,
+    checkSindicato: true,
+    outrosDescontos: 100,
     dependentes: 2,
   });
 

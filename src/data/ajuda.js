@@ -53,6 +53,14 @@ export const ajuda = {
     texto:
       "Auxílio-alimentação de R$ 1.375,44, pago à parte e sem incidência de IR ou INSS. Há desconto de 8% em folha (TIQUETE ALIMENTACAO-8%).",
   },
+  sindicato: {
+    texto:
+      "Contribuição ao sindicato (ex.: SINDPD), descontada sobre o salário base. O padrão é 1,5%; ajuste se o seu sindicato cobrar outro percentual. Não reduz o IR.",
+  },
+  outrosDescontos: {
+    texto:
+      "Empréstimos consignados e outros descontos em folha, em reais. Entram apenas no líquido: não alteram INSS nem IR.",
+  },
   planoSaude: {
     texto:
       "PAS/Serpro, só o titular: mensalidade da faixa etária menos a participação da empresa (R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
