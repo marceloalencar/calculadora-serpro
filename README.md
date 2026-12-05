@@ -1,43 +1,105 @@
-![GitHub CI](https://github.com/tacsio/calculadora-serpro/actions/workflows/nextjs.yml/badge.svg)
+![GitHub CI](https://github.com/marceloalencar/calculadora-serpro/actions/workflows/nextjs.yml/badge.svg)
 
-## Documentação
+# Calculadora SERPRO
+
+Simulador de salário do **Analista PGCS (8h) do SERPRO**. A partir da
+posição na tabela salarial e das escolhas do empregado (gratificações,
+dependentes, plano de saúde, Serpros etc.), calcula o contracheque do mês:
+proventos, descontos e líquido.
+
+**Acesse:** <https://marceloalencar.github.io/calculadora-serpro/>
+
+Os valores são estimativas e podem divergir da folha real. Os cálculos
+foram conferidos com contracheques reais, que viraram testes
+automatizados.
+
+## O que o simulador calcula
+
+- **Remuneração:** salário-base pela tabela salarial (nível e degrau),
+  gratificação de classe, GFE, GFC e auxílio-alimentação.
+- **Tributos:** INSS (faixas progressivas, com teto) e IRRF pela tabela
+  mensal, com deduções legais ou desconto simplificado (o mais vantajoso)
+  e a redução da Lei 15.270/2025.
+- **Plano de saúde (PAS/Serpro):** mensalidade por faixa etária do titular
+  e dos dependentes, participação do Serpro e plano odontológico.
+- **Serpros (previdência complementar, plano PS-II):** contribuição básica
+  e variável.
+- **Folhas especiais:** férias (com venda de dias e média de horas
+  extras), 13º salário (1ª e 2ª parcelas) e PPLR.
+- **Horas extras** a 50% e 100%, contribuição sindical e outros descontos.
+- **Reajuste hipotético e retroativo** pagos com atraso.
+- **Períodos de referência:** cada período usa as tabelas vigentes naquele
+  mês (desde 05/2025), e a linha do tempo da página mostra o que mudou em
+  cada um.
+- **Comparação de simulações:** duas simulações lado a lado, com a
+  diferença de cada linha do contracheque (ex.: promoção, mudança de GFC,
+  adesão ao Serpros).
+
+Cada campo tem um botão **?** que explica como ele entra no cálculo.
+
+## Tecnologias
+
+- [Next.js 14](https://nextjs.org/) (App Router) com exportação estática
+  (`output: "export"`), sem backend: todo o cálculo roda no navegador.
+- React 18 e [Tailwind CSS](https://tailwindcss.com/).
+- [Vitest](https://vitest.dev/) para os testes e ESLint
+  (`next/core-web-vitals`) para o lint.
+- Node.js 24 (`.nvmrc`, a mesma versão do CI) e Yarn 1 (`yarn.lock`).
+
+## Como rodar
+
+```bash
+yarn install
+yarn dev        # servidor de desenvolvimento em http://localhost:3000
+yarn test       # testes (vitest run)
+yarn test:watch # testes em modo watch
+yarn lint       # ESLint
+yarn build      # gera o site estático em out/
+```
+
+## Estrutura do projeto
+
+```
+src/
+  app/          layout, página e estilos globais
+  components/   formulário, resultado (dashboard), comparação e ajuda
+  data/         tabelas que mudam com o tempo, cada uma com sua `vigencia`
+  service/      regras de cálculo (PGCS, tributos, férias, 13º, PPLR...)
+  util/         arredondamento da folha e formatação de valores
+tests/          testes, incluindo contracheques reais conferidos
+docs/           guias de manutenção
+```
+
+As tabelas em `src/data/` usam o campo `vigencia` ("AAAA-MM"): para cada
+mês, `porVigencia` (`src/data/vigencia.js`) escolhe a tabela mais recente
+que não seja posterior a ele. Os períodos que aparecem na página ficam em
+`src/data/periodos.js`.
+
+## Manutenção das tabelas
+
+As tabelas salariais, de tributos, do plano de saúde, do Serpros e da PPLR
+mudam ao longo do ano. Antes de atualizar, leia:
 
 - [Calendário de atualizações: quais tabelas mudam, onde ficam e em que mês](docs/atualizacoes.md)
 - [PPLR: cálculo, fontes e como atualizar a cada ano](docs/pplr.md)
 
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+Em resumo: atualize a tabela com a nova `vigencia`, inclua um período em
+`src/data/periodos.js`, acrescente o contracheque real do mês nos testes e
+rode `yarn test` e `yarn lint`.
 
-## Getting Started
+## Integração contínua e deploy
 
-First, run the development server:
+- `.github/workflows/tests.yml`: roda testes e lint em pull requests e em
+  pushes para branches diferentes de `main`.
+- `.github/workflows/nextjs.yml`: em pushes na `main`, roda os testes, faz
+  o build e publica o site no GitHub Pages.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Fontes
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- [Tabelas salariais (Portal da Transparência Serpro)](https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/carreiras)
+- [Regulamentos do plano de saúde PAS/Serpro](https://passerpro.impactomedica.com.br/regulamentos/)
+- [Serpros - Plano PS-II](https://semprecomvoce.serpros.com.br/)
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Licença
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js/) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/deployment) for more details.
+[MIT](LICENSE).

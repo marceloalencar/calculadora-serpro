@@ -7,7 +7,7 @@ const FONTES = {
   },
   planoSaude: {
     rotulo: "Regulamentos PAS/Serpro",
-    url: "https://www.passerpro.qualirede.com.br/regulamentos/",
+    url: "https://passerpro.impactomedica.com.br/regulamentos/",
   },
   serpros: {
     rotulo: "Serpros - Plano PS-II",
@@ -16,7 +16,8 @@ const FONTES = {
   irrf: {
     rotulo: "Lei nº 15.270/2025 (redução do IR)",
     url: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
-  },  pplr: {
+  },
+  pplr: {
     rotulo: "PPLR no Portal da Transparência Serpro (ACT e relatórios)",
     url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/programa-de-participacao-nos-lucros-ou-resultados-pplr",
   },

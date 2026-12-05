@@ -59,7 +59,7 @@ export default function Calculator() {
   return (
     <div>
       <Link
-        href={"https://github.com/tacsio/calculadora-serpro"}
+        href={"https://github.com/marceloalencar/calculadora-serpro"}
         className="github_banner"
       >
         View on GitHub
