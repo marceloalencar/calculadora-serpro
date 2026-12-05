@@ -17,6 +17,14 @@ export default function Deducoes({ deducoes }) {
             colorClass="text-red-600"
           />
 
+          {deducoes.irFerias !== "0,00" && (
+            <CardItem
+              title="IR sobre férias:"
+              value={`R$ ${deducoes.irFerias}`}
+              colorClass="text-red-600"
+            />
+          )}
+
           <CardItem
             title="Alimentação (8%):"
             value={`R$ ${deducoes.deducaoAlimentacao}`}

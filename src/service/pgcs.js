@@ -6,6 +6,7 @@ import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
 import { dadosDoPeriodo, periodos } from "@/data/periodos";
 import { formatarNumero, formatarPercentual } from "@/util/formato";
 import { calcularHoraExtra, formatarMinutos } from "./hora-extra";
+import { calcularFerias, descontarDiasDeFerias } from "./ferias";
 
 const arredondar = (valor) => Math.round(valor * 100) / 100;
 
@@ -46,6 +47,10 @@ export class PGCS {
     minutosHoraExtra100 = 0,
     periodo,
     retroativoMeses = 0,
+    diasFerias = 0,
+    diasFeriasPeriodo = 0,
+    diasFeriasVendidos = 0,
+    mediaHorasExtrasFerias = 0,
     // Uso interno: força outra tabela de carreira (cálculo do retroativo)
     _carreira,
   }) {
@@ -131,6 +136,25 @@ export class PGCS {
     // Bruto tributável (INSS, IR e FGTS incidem também sobre horas extras)
     const totalBruto = arredondar(remuneracaoFixa + totalHorasExtras);
 
+    //FÉRIAS
+    const ferias = calcularFerias({
+      remuneracao: remuneracaoFixa,
+      diasNoMes: diasFerias,
+      diasPeriodo: diasFeriasPeriodo,
+      diasVendidos: diasFeriasVendidos,
+      mediaHorasExtras: mediaHorasExtrasFerias,
+    });
+    // Verbas fixas descontado o salário de férias (dias trabalhados)
+    const trabalhado = descontarDiasDeFerias(
+      { base, gratificao, gfe, gfc },
+      ferias.salarioFerias
+    );
+    // 1/3 e reflexo das HE têm IR à parte; o abono pecuniário é isento
+    const tributavelFerias = arredondar(
+      ferias.salarioFerias + ferias.terco + ferias.reflexo
+    );
+    const extrasFerias = arredondar(ferias.terco + ferias.reflexo + ferias.abono);
+
     //SERPROS
     if (idadeSerpros) {
       // Cada contribuição é arredondada nos centavos, como no contracheque
@@ -181,26 +205,45 @@ export class PGCS {
       },
     });
     const brutoComRetroativo = arredondar(totalBruto + retroativo.proventos);
+    const brutoTotal = arredondar(brutoComRetroativo + extrasFerias);
 
     //TRIBUTOS
     // INSS do mês sobre a remuneração do mês; o do retroativo é a diferença
     // de cada competência. O IR incide sobre tudo no mês do pagamento.
-    const fgts = calcularFGTS(brutoComRetroativo, tabela);
-    const dadosInss = calcularINSS(totalBruto, tabela);
+    // Férias: o IR do salário de férias, do 1/3 e do reflexo das HE é
+    // calculado à parte, e as deduções (INSS, Serpros e dependentes) entram
+    // inteiras nos dois cálculos (confere com contracheque: 301,34 + 301,33).
+    const fgts = calcularFGTS(
+      arredondar(brutoComRetroativo + ferias.terco + ferias.reflexo),
+      tabela
+    );
+    const dadosInss = calcularINSS(
+      arredondar(totalBruto + ferias.terco + ferias.reflexo),
+      tabela
+    );
     const inss = arredondar(dadosInss.valor + retroativo.inss);
+    const deducoesIr = {
+      inss,
+      dependentes: Number(dependentes) || 0,
+      previdenciaComplementar: descontoSerpros + retroativo.serpros,
+    };
     const dadosIrrf = calcularIRRF(
       {
-        rendimentos: brutoComRetroativo,
-        inss,
-        dependentes: Number(dependentes) || 0,
-        previdenciaComplementar: descontoSerpros + retroativo.serpros,
+        rendimentos: arredondar(brutoComRetroativo - ferias.salarioFerias),
+        ...deducoesIr,
       },
       tabela
     );
     const irpf = dadosIrrf.valor;
+    const dadosIrrfFerias =
+      tributavelFerias > 0
+        ? calcularIRRF({ rendimentos: tributavelFerias, ...deducoesIr }, tabela)
+        : null;
+    const irFerias = dadosIrrfFerias?.valor ?? 0;
 
     const totalDeducoes = arredondar(
       irpf +
+      irFerias +
       inss +
       deducaoAlimentacao +
       decontoPlanoSaude +
@@ -212,20 +255,46 @@ export class PGCS {
       retroativo.descontosSemTributos
     );
 
-    const liquido = arredondar(brutoComRetroativo - totalDeducoes);
+    const liquido = arredondar(brutoTotal - totalDeducoes);
     const gratificacaoPerc = this.calculadora.p_gratificacao[classe];
     const f = formatarNumero;
 
     const detalhamento = {
       proventos: [
-        { rotulo: "Salário base", valor: base, regra: `Nível ${nivel}-${degrau}` },
+        {
+          rotulo: "Salário base",
+          valor: trabalhado.base,
+          regra:
+            `Nível ${nivel}-${degrau}` +
+            (trabalhado.base !== base ? ` (R$ ${f(base)} − salário de férias)` : ""),
+        },
         {
           rotulo: "Gratificação (GHA)",
-          valor: gratificao,
+          valor: trabalhado.gratificao,
           regra: `${classe}: ${formatarPercentual(gratificacaoPerc)} do salário base`,
         },
-        { rotulo: "GFE", valor: gfe, regra: `Função nível ${gfeIndex}` },
-        { rotulo: "GFC", valor: gfc, regra: `Função nível ${gfcIndex}` },
+        { rotulo: "GFE", valor: trabalhado.gfe, regra: `Função nível ${gfeIndex}` },
+        { rotulo: "GFC", valor: trabalhado.gfc, regra: `Função nível ${gfcIndex}` },
+        {
+          rotulo: "Salário de férias",
+          valor: ferias.salarioFerias,
+          regra: `${ferias.dias} dias × R$ ${f(remuneracaoFixa / 30)} (remuneração ÷ 30)`,
+        },
+        {
+          rotulo: "1/3 de férias",
+          valor: ferias.terco,
+          regra: `${ferias.periodo} dias × R$ ${f(ferias.baseAdiantamento / 30)} ÷ 3`,
+        },
+        {
+          rotulo: "Abono pecuniário (dias vendidos)",
+          valor: ferias.abono,
+          regra: `${ferias.vendidos} dias × R$ ${f(ferias.baseAdiantamento / 30)} (isento de IR)`,
+        },
+        {
+          rotulo: "Férias - reflexo das horas extras",
+          valor: ferias.reflexo,
+          regra: `${ferias.periodo} dias × média R$ ${f(ferias.media)} ÷ 30`,
+        },
         ...horasExtras.map((he) => ({
           rotulo: `Hora extra ${he.percentual}%`,
           valor: he.valor,
@@ -249,6 +318,16 @@ export class PGCS {
               ? ` − redução Lei 15.270 R$ ${f(dadosIrrf.reducao)}`
               : ""),
         },
+        dadosIrrfFerias &&
+          irFerias > 0 && {
+            rotulo: "IR sobre férias",
+            valor: irFerias,
+            regra:
+              `${formatarPercentual(dadosIrrfFerias.aliquota)} sobre R$ ${f(dadosIrrfFerias.base)} − R$ ${f(dadosIrrfFerias.parcelaDeduzir)}` +
+              (dadosIrrfFerias.reducao > 0
+                ? ` − redução Lei 15.270 R$ ${f(dadosIrrfFerias.reducao)}`
+                : ""),
+          },
         dadosSerpros && {
           rotulo: "Serpros - contribuição básica",
           valor: dadosSerpros.contribuicaoBasica,
@@ -314,6 +393,14 @@ export class PGCS {
           rotulo: "Alíquota efetiva do IR",
           valor: formatarPercentual(dadosIrrf.aliquotaEfetiva),
         },
+        ...(dadosIrrfFerias
+          ? [
+              {
+                rotulo: "IR sobre férias (calculado à parte)",
+                valor: `R$ ${f(irFerias)} sobre R$ ${f(tributavelFerias)} (base R$ ${f(dadosIrrfFerias.base)})`,
+              },
+            ]
+          : []),
         { rotulo: "Auxílio-alimentação (pago à parte)", valor: `R$ ${f(alimentacao)}` },
         {
           rotulo: `FGTS (${formatarPercentual(tabela.fgts)}, depositado pela empresa)`,
@@ -353,13 +440,15 @@ export class PGCS {
         gfeIndex: gfeIndex,
         gfc: f(gfc),
         gfcIndex: gfcIndex,
-        resumo: f(brutoComRetroativo),
+        resumo: f(brutoTotal),
         horasExtras: f(totalHorasExtras),
+        ferias: f(extrasFerias),
         retroativo: f(retroativo.proventos),
       },
 
       deducoes: {
         irpf: f(irpf),
+        irFerias: f(irFerias),
         deducaoAlimentacao: f(deducaoAlimentacao),
         inss: f(inss),
         planoSaude: f(decontoPlanoSaude),
@@ -388,8 +477,9 @@ export class PGCS {
       periodo: dadosPeriodo,
 
       valores: {
-        bruto: brutoComRetroativo,
+        bruto: brutoTotal,
         horasExtras: totalHorasExtras,
+        ferias: extrasFerias,
         retroativo: retroativo.proventos,
         descontos: totalDeducoes,
         liquido,

@@ -51,6 +51,14 @@ export default function Remuneracao({ remuneracao }) {
             colorClass="text-emerald-600"
           />
         )}
+
+        {remuneracao.ferias !== "0,00" && (
+          <CardItem
+            title="Férias (1/3, abono, reflexo):"
+            value={`R$ ${remuneracao.ferias}`}
+            colorClass="text-emerald-600"
+          />
+        )}
       </dl>
     </div>
   </div>

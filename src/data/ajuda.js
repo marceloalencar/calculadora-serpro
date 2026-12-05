@@ -114,6 +114,22 @@ export const ajuda = {
     texto:
       "Quando o acordo coletivo é assinado depois da data-base (maio), a folha continua com a tabela antiga e a diferença é paga depois, de uma vez. Cada verba do retroativo é a diferença mensal entre o valor novo e o antigo vezes os meses em atraso; Serpros, sindicato e tíquete são acertados do mesmo jeito. O IR incide sobre tudo no mês do pagamento. Não há prazo fixo: o atraso depende de quando o acordo é assinado (em 2025 foram 5 meses). Meses com férias têm parte do retroativo tributada à parte, o que o simulador não separa.",
   },
+  diasFeriasPeriodo: {
+    texto:
+      "Dias de férias que vão começar no mês seguinte. No mês anterior às férias (ex.: 08/2026 para férias em 09/2026), o Serpro paga o 1/3 constitucional (ABONO FERIAS ART.7INCISO-XVII) sobre os dias de gozo mais os vendidos: (remuneração + média de horas extras) ÷ 30 × dias ÷ 3. O IR do 1/3 é calculado à parte. Ex.: 15 dias + 10 vendidos, remuneração R$ 12.781,79 e média R$ 265,09 = R$ 3.624,13.",
+  },
+  diasFeriasVendidos: {
+    texto:
+      "Dias de férias vendidos (abono pecuniário, até 10): (remuneração + média de horas extras) ÷ 30 × dias. É isento de IR e INSS e é pago junto com o 1/3.",
+  },
+  mediaHorasExtrasFerias: {
+    texto:
+      "Média de horas extras usada nas férias (o Serpro calcula a partir das horas extras dos meses anteriores; veja o valor no contracheque). Entra no 1/3, no abono e na linha FERIAS S/EXTRAORDINARIO (média ÷ 30 × dias). Deixe em branco se não fez horas extras.",
+  },
+  diasFerias: {
+    texto:
+      "Dias de férias gozados neste mês. O SALARIO FERIAS (remuneração ÷ 30 × dias) sai da linha de salário, então o bruto não muda, mas o IR dele é calculado à parte, com as deduções de INSS e Serpros inteiras nos dois cálculos. Ex.: 15 dias = R$ 6.390,89; IR do mês R$ 301,34 e IR das férias R$ 301,33.",
+  },
   reajuste: {
     texto:
       "Reajuste hipotético aplicado ao salário base, GFE, GFC e auxílio-alimentação. A gratificação acompanha o salário. Se o acordo atrasar, informe em \"Meses de retroativo\" quantos meses você estima que serão pagos depois.",

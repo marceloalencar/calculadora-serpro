@@ -3,6 +3,7 @@
 import { PGCS } from "@/service/pgcs";
 import Campo, { Secao, classeInput, classeSelect } from "./campo";
 import { formatarMinutos } from "@/service/hora-extra";
+import FeriasForm from "./ferias-form";
 import PlanoSaudeForm from "./plano-saude-form";
 import SerprosForm from "./serpros-form";
 
@@ -32,6 +33,10 @@ export default function CalcForm({ parametros, atualizar }) {
     reajuste,
     periodo,
     retroativoMeses,
+    diasFerias,
+    diasFeriasPeriodo,
+    diasFeriasVendidos,
+    mediaHorasExtrasFerias,
   } = parametros;
   const retroativo = pgcs.periodos.find((p) => p.inicio === periodo)?.retroativo;
 
@@ -154,6 +159,14 @@ export default function CalcForm({ parametros, atualizar }) {
         <SerprosForm
           percentualSerpros={percentualSerpros}
           idadeSerpros={idadeSerpros}
+          atualizar={atualizar}
+        />
+
+        <FeriasForm
+          diasFerias={diasFerias}
+          diasFeriasPeriodo={diasFeriasPeriodo}
+          diasFeriasVendidos={diasFeriasVendidos}
+          mediaHorasExtrasFerias={mediaHorasExtrasFerias}
           atualizar={atualizar}
         />
 
