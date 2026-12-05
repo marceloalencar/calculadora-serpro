@@ -139,7 +139,7 @@ export const ajuda = {
   },
   primeiraParcela13: {
     texto:
-      "Adiantamento de metade do 13º (salário + GHA + GFE + GFC) ÷ 2, sem descontos: INSS, Serpros e IR do 13º ficam para a 2ª parcela. Em 2025 e 2026 foi pago em junho. Ex.: R$ 12.285,63 ÷ 2 = R$ 6.142,82 (06/2026). O valor pode diferir em 1 centavo do contracheque.",
+      "Adiantamento de metade do 13º (salário + GHA + GFE + GFC) ÷ 2, sem descontos: INSS, Serpros e IR do 13º ficam para a 2ª parcela. Em 2025 e 2026 foi pago em junho. Ex.: R$ 12.285,63 ÷ 2 = 6.142,815 → R$ 6.142,82 (06/2026): na folha, o meio centavo vai para o centavo par (em 06/2025, 5.496,785 → R$ 5.496,78).",
   },
   mediaVariaveis13: {
     texto:

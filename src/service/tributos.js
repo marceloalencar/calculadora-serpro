@@ -1,9 +1,9 @@
 import { tabelaVigente } from "@/data/tributos";
+import { arredondarFolha } from "@/util/arredondamento";
 
-// Arredonda nos centavos como na conta decimal: o 1e-6 corrige erros de
-// ponto flutuante em empates (ex.: 4.864,60 × 27,5% = 1.337,765, que em
-// ponto flutuante é 1.337,7649999...).
-const arredondar = (valor) => Math.round(valor * 100 + 1e-6) / 100;
+// Arredondamento da folha: empate no meio centavo vai para o centavo par
+// (ex.: IR 4.864,60 × 27,5% − 908,73 = 429,035 → 429,04).
+const arredondar = arredondarFolha;
 // Trunca nos centavos (+1e-9 evita erros de ponto flutuante, ex.: 0.29*100)
 const truncar = (valor) => Math.floor(valor * 100 + 1e-9) / 100;
 

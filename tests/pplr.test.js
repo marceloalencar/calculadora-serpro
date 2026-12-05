@@ -143,9 +143,9 @@ describe("contracheque de 06/2026 com a PPLR 2025 (101-A, GFE 12)", () => {
     expect(linha(r, "IR sobre a PPLR")).toBeUndefined();
   });
 
-  it("bruto 25.299,76 e líquido 18.441,45 (1ª parcela do 13º com até 1 centavo)", () => {
-    expect(Math.abs(r.valores.bruto - 25299.76)).toBeLessThanOrEqual(0.011);
-    expect(Math.abs(r.valores.liquido - 18441.45)).toBeLessThanOrEqual(0.011);
+  it("bruto 25.299,76 e líquido 18.441,45, como no contracheque", () => {
+    expect(r.valores.bruto).toBe(25299.76);
+    expect(r.valores.liquido).toBe(18441.45);
     expect(r.valores.liquido - sem.valores.liquido).toBeCloseTo(6871.31, 2);
   });
 });

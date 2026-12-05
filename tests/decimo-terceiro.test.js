@@ -81,7 +81,8 @@ describe("contracheque 13/2025: 2ª parcela do 13º", () => {
 
   it("sem adiantamento informado, desconta metade da remuneração", () => {
     const s = calcular({ ...parametros, adiantamento13: "" });
-    expect(linha(s, "Desconto do adiantamento (1ª parcela)")).toBe(5844.17);
+    // 11.688,35 ÷ 2 = 5.844,175 → 5.844,18 (empate vai para o par)
+    expect(linha(s, "Desconto do adiantamento (1ª parcela)")).toBe(5844.18);
   });
 
   it("ignora plano, sindicato e alimentação", () => {
@@ -174,10 +175,7 @@ describe("contracheque de 06/2026: 1ª parcela do 13º (101-A, GFE 12)", () => {
     expect(linha(r, rotulo)).toBe(valor);
   });
 
-  it("1ª parcela: 6.142,82 no contracheque (12.285,63 ÷ 2)", () => {
-    // Em 06/2025 o meio centavo foi para baixo (5.496,785 → 5.496,78) e em
-    // 06/2026 para cima (6.142,815 → 6.142,82): nenhuma regra única explica
-    // os dois casos, então aqui se aceita 1 centavo de diferença.
-    expect(Math.abs(linha(r, "13º salário - 1ª parcela") - 6142.82)).toBeLessThanOrEqual(0.011);
+  it("1ª parcela: 6.142,82 no contracheque (12.285,63 ÷ 2 = 6.142,815 → par)", () => {
+    expect(linha(r, "13º salário - 1ª parcela")).toBe(6142.82);
   });
 });

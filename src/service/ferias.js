@@ -1,4 +1,4 @@
-import { arredondarFolha } from "@/util/arredondamento";
+import { arredondarFolha, valorDiario } from "@/util/arredondamento";
 
 /**
  * Férias, conforme contracheques do Serpro (Analista 102-A, 2025 e 2026).
@@ -28,15 +28,15 @@ export function calcularFerias({
   const periodo = limitar(diasPeriodo, 30) + vendidos;
   const media = Math.max(Number(mediaHorasExtras) || 0, 0);
 
-  const salarioFerias = dias > 0 ? arredondarFolha((remuneracao / 30) * dias) : 0;
+  const salarioFerias = dias > 0 ? arredondarFolha(valorDiario(remuneracao) * dias) : 0;
 
   const baseAdiantamento = remuneracao + media;
   const terco =
-    periodo > 0 ? arredondarFolha(((baseAdiantamento / 30) * periodo) / 3) : 0;
+    periodo > 0 ? arredondarFolha((valorDiario(baseAdiantamento) * periodo) / 3) : 0;
   const abono =
-    vendidos > 0 ? arredondarFolha((baseAdiantamento / 30) * vendidos) : 0;
+    vendidos > 0 ? arredondarFolha(valorDiario(baseAdiantamento) * vendidos) : 0;
   const reflexo =
-    periodo > 0 && media > 0 ? arredondarFolha((media / 30) * periodo) : 0;
+    periodo > 0 && media > 0 ? arredondarFolha(valorDiario(media) * periodo) : 0;
 
   return {
     dias,

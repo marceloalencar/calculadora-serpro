@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parametrosPadrao } from "@/data/parametros-padrao";
 import { PGCS } from "@/service/pgcs";
 import { calcularFerias, descontarDiasDeFerias } from "@/service/ferias";
-import { arredondarFolha } from "@/util/arredondamento";
+import { arredondarFolha, valorDiario } from "@/util/arredondamento";
 
 const pgcs = new PGCS();
 const calcular = (p) => pgcs.calculate({ ...parametrosPadrao, ...p });
@@ -26,15 +26,26 @@ const analista102 = {
   checkSindicato: true,
 };
 
-describe("arredondamento da folha", () => {
+describe("arredondamento da folha (empate vai para o centavo par)", () => {
   it.each([
-    [10993.57 / 2, 5496.78], // empate: para baixo
-    [(12781.79 / 30) * 15, 6390.89], // empate: para baixo
-    [(12781.79 / 30) * 5, 2130.3],
-    [(10993.57 / 30) * 6, 2198.71],
+    [9.99 / 2, 5.0], // odontológico até 07/2024 (contracheque 03/2024)
+    [10.09 / 2, 5.04], // odontológico 08/2024 a 07/2025
+    [10993.57 / 2, 5496.78], // 1ª parcela do 13º de 2025
+    [12285.63 / 2, 6142.82], // 1ª parcela do 13º de 2026
+    [4864.6 * 0.275 - 908.73, 429.04], // IR de 09/2026
+    [12781.79 / 2, 6390.9], // empate exato: vai para o par
+    [2130.298, 2130.3],
     [0, 0],
   ])("%f → %f", (valor, esperado) => {
     expect(arredondarFolha(valor)).toBe(esperado);
+  });
+
+  it.each([
+    [12781.79, 15, 6390.89], // 426,0596 × 15 = 6.390,894 (09/2026)
+    [12781.79, 5, 2130.3], // 11/2026
+    [10993.57, 6, 2198.71], // 09/2025
+  ])("salário de férias: diária de %f truncada em 4 casas × %i dias = %f", (r, dias, esperado) => {
+    expect(arredondarFolha(valorDiario(r) * dias)).toBe(esperado);
   });
 });
 
