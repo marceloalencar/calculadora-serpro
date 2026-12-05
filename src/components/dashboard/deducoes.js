@@ -25,6 +25,22 @@ export default function Deducoes({ deducoes }) {
             />
           )}
 
+          {deducoes.irPplr !== "0,00" && (
+            <CardItem
+              title="IR sobre a PPLR:"
+              value={`R$ ${deducoes.irPplr}`}
+              colorClass="text-red-600"
+            />
+          )}
+
+          {deducoes.adiantamentoPplr !== "0,00" && (
+            <CardItem
+              title="PLR - adiantamento:"
+              value={`R$ ${deducoes.adiantamentoPplr}`}
+              colorClass="text-red-600"
+            />
+          )}
+
           <CardItem
             title="Alimentação (8%):"
             value={`R$ ${deducoes.deducaoAlimentacao}`}

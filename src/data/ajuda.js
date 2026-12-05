@@ -16,6 +16,9 @@ const FONTES = {
   irrf: {
     rotulo: "Lei nº 15.270/2025 (redução do IR)",
     url: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
+  },  pplr: {
+    rotulo: "PPLR no Portal da Transparência Serpro (ACT e relatórios)",
+    url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/programa-de-participacao-nos-lucros-ou-resultados-pplr",
   },
 };
 
@@ -145,6 +148,29 @@ export const ajuda = {
   adiantamento13: {
     texto:
       "Valor da 1ª parcela já recebida, descontado na 2ª. Em branco, usa metade da remuneração atual; informe o valor real se a tabela mudou entre o adiantamento e dezembro (em 2025: R$ 5.496,78, pago com as tabelas antigas).",
+  },
+  pplrAno: {
+    texto:
+      "Participação nos lucros do ano escolhido, paga no ano seguinte (em geral em junho). Valor total do programa = 25% do dividendo mínimo do Serpro (cerca de 5,94% do lucro líquido), dividido 75% de forma linear e 25% proporcional ao cargo e à GFC. O simulador usa os valores do Analista sem GFC, que coincidem com o \"valor médio integral\" do relatório da PLR (R$ 6.871,31 na PPLR 2025). Com função comissionada (GFC) a parcela variável é maior, e a escala não é publicada. Não há INSS, Serpros nem FGTS; o IR segue a tabela anual da PLR, à parte do salário.",
+    fonte: FONTES.pplr,
+  },
+  pplrDias: {
+    texto:
+      "Dias trabalhados no ano de referência (vazio = ano inteiro). A PPLR é proporcional aos dias; afastamentos acima de 15 dias que suspendem o contrato também reduzem. Licenças maternidade, paternidade, adoção e por acidente de trabalho contam como trabalhados. Ex.: 317 dias em 2024 (ano de 366 dias) = R$ 5.580,08.",
+    fonte: FONTES.pplr,
+  },
+  pplrFaltas: {
+    texto: "Faltas injustificadas no ano de referência: cada uma reduz a PPLR em 10%, até 10 faltas.",
+    fonte: FONTES.pplr,
+  },
+  pplrLucro: {
+    texto:
+      "Lucro líquido estimado do ano, em milhões de reais. O padrão é o dobro do lucro do 1º semestre. A estimativa da PPLR é: 25% × 25% × (95% do lucro), dividido pelos empregados do quadro interno e calibrado com o último programa publicado. O valor exato só sai no relatório da PLR, depois do balanço anual.",
+    fonte: FONTES.pplr,
+  },
+  pplrForaDaFolha: {
+    texto:
+      "Marque se a PPLR já foi depositada antes, por fora da folha (como a PPLR 2024, em 2025). O contracheque mostra a PPLR nos proventos e o mesmo valor em \"PLR - adiantamento\" nos descontos, sem mudar o líquido.",
   },
   reajuste: {
     texto:

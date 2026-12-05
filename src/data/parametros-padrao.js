@@ -30,4 +30,9 @@ export const parametrosPadrao = {
   primeiraParcela13: false,
   mediaVariaveis13: "",
   adiantamento13: "",
+  pplrAno: "",
+  pplrDias: "",
+  pplrFaltas: "",
+  pplrLucro: "",
+  pplrForaDaFolha: false,
 };

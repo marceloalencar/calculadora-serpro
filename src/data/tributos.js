@@ -1,5 +1,19 @@
 import { porVigencia } from "./vigencia";
 
+// IRRF sobre PLR (Lei nº 10.101/2000): tabela anual própria, de tributação
+// exclusiva na fonte, sobre o total de PLR recebido no ano. Vigente desde
+// 05/2025 (divulgada pela Receita Federal em 09/2025). Não há dedução de
+// dependentes nem desconto simplificado.
+const tabelaPLR2025 = {
+  faixas: [
+    { ate: 8214.4, aliquota: 0, deducao: 0 },
+    { ate: 9922.28, aliquota: 0.075, deducao: 616.08 },
+    { ate: 13167.0, aliquota: 0.15, deducao: 1360.25 },
+    { ate: 16380.38, aliquota: 0.225, deducao: 2347.78 },
+    { ate: Infinity, aliquota: 0.275, deducao: 3166.8 },
+  ],
+};
+
 // Tabelas de tributos por período de vigência.
 // Para incluir um novo período, adicione um objeto no início da lista
 // com a data de início da vigência ("AAAA-MM").
@@ -50,6 +64,9 @@ export const tabelasTributos = [
 
     // FGTS (recolhido pela empresa, não descontado)
     fgts: 0.08,
+
+    // IRRF sobre PLR (tabela anual)
+    plr: tabelaPLR2025,
   },
   {
     vigencia: "2025-05",
@@ -82,6 +99,9 @@ export const tabelasTributos = [
     },
 
     fgts: 0.08,
+
+    // IRRF sobre PLR (tabela anual)
+    plr: tabelaPLR2025,
   },
 ];
 

@@ -2,7 +2,8 @@ import { Calculadora } from "./calc";
 import { PlanoSaude } from "./plano-saude";
 import { Serpros } from "./serpros";
 import * as dados from "@/data/pgcs";
-import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
+import { calcularFGTS, calcularINSS, calcularIRPLR, calcularIRRF } from "./tributos";
+import { calcularPPLR } from "./pplr";
 import { dadosDoPeriodo, periodos } from "@/data/periodos";
 import { formatarNumero, formatarPercentual } from "@/util/formato";
 import { calcularHoraExtra, formatarMinutos } from "./hora-extra";
@@ -56,6 +57,11 @@ export class PGCS {
     folha = "mensal",
     mediaVariaveis13 = 0,
     adiantamento13 = "",
+    pplrAno = "",
+    pplrDias = "",
+    pplrFaltas = "",
+    pplrLucro = "",
+    pplrForaDaFolha = false,
     // Uso interno: força outra tabela de carreira (cálculo do retroativo)
     _carreira,
   }) {
@@ -231,7 +237,27 @@ export class PGCS {
       },
     });
     const brutoComRetroativo = arredondar(totalBruto + retroativo.proventos);
-    const brutoTotal = arredondar(brutoComRetroativo + extrasFerias + parcela13);
+
+    //PPLR (participação nos lucros): sem INSS, Serpros e FGTS; IR pela
+    // tabela anual da PLR, à parte. Paga por fora da folha, entra nos
+    // proventos e sai como adiantamento (não altera o líquido).
+    const pplr = pplrAno
+      ? calcularPPLR({
+          ano: pplrAno,
+          diasTrabalhados: pplrDias,
+          faltas: pplrFaltas,
+          // informado em R$ milhões
+          lucroLiquido: Number(pplrLucro) > 0 ? Number(pplrLucro) * 1e6 : undefined,
+        })
+      : null;
+    const totalPplr = pplr?.total ?? 0;
+    const dadosIrPplr = totalPplr > 0 ? calcularIRPLR(totalPplr, tabela) : null;
+    const irPplr = pplrForaDaFolha ? 0 : dadosIrPplr?.valor ?? 0;
+    const adiantamentoPplr = pplrForaDaFolha ? totalPplr : 0;
+
+    const brutoTotal = arredondar(
+      brutoComRetroativo + extrasFerias + parcela13 + totalPplr
+    );
 
     //TRIBUTOS
     // INSS do mês sobre a remuneração do mês; o do retroativo é a diferença
@@ -270,6 +296,8 @@ export class PGCS {
     const totalDeducoes = arredondar(
       irpf +
       irFerias +
+      irPplr +
+      adiantamentoPplr +
       inss +
       deducaoAlimentacao +
       decontoPlanoSaude +
@@ -326,13 +354,23 @@ export class PGCS {
           valor: parcela13,
           regra: `Metade de R$ ${f(remuneracaoFixa)}, sem descontos`,
         },
+        pplr && {
+          rotulo: `PPLR ${pplr.ano} - parcela linear`,
+          valor: pplr.linear,
+          regra: regraPplr(pplr, pplr.integral.linear, f),
+        },
+        pplr && {
+          rotulo: `PPLR ${pplr.ano} - parcela variável`,
+          valor: pplr.variavel,
+          regra: regraPplr(pplr, pplr.integral.variavel, f) + " (Analista sem GFC)",
+        },
         ...horasExtras.map((he) => ({
           rotulo: `Hora extra ${he.percentual}%`,
           valor: he.valor,
           regra: `${formatarMinutos(he.minutos)} × R$ ${f(he.valorHoraExtra)} (hora R$ ${f(he.valorHoraNormal)} + ${he.percentual}%)`,
         })),
         ...retroativo.linhas.filter((l) => l.tipo === "provento"),
-      ].filter((item) => item.valor > 0),
+      ].filter((item) => item && item.valor > 0),
 
       descontos: [
         {
@@ -404,6 +442,16 @@ export class PGCS {
           valor: descontoOutros,
           regra: "Consignados e outros (informado)",
         },
+        irPplr > 0 && {
+          rotulo: "IR sobre a PPLR",
+          valor: irPplr,
+          regra: `Tabela anual da PLR: ${formatarPercentual(dadosIrPplr.aliquota)} sobre R$ ${f(dadosIrPplr.base)} − R$ ${f(dadosIrPplr.parcelaDeduzir)}`,
+        },
+        adiantamentoPplr > 0 && {
+          rotulo: "PLR - adiantamento",
+          valor: adiantamentoPplr,
+          regra: "PPLR já paga por fora da folha",
+        },
         ...retroativo.linhas.filter((l) => l.tipo === "desconto"),
       ].filter(Boolean),
 
@@ -432,6 +480,7 @@ export class PGCS {
               },
             ]
           : []),
+        ...(pplr ? informacoesPplr(pplr, dadosIrPplr, pplrForaDaFolha, f) : []),
         { rotulo: "Auxílio-alimentação (pago à parte)", valor: `R$ ${f(alimentacao)}` },
         {
           rotulo: `FGTS (${formatarPercentual(tabela.fgts)}, depositado pela empresa)`,
@@ -476,12 +525,15 @@ export class PGCS {
         horasExtras: f(totalHorasExtras),
         ferias: f(extrasFerias),
         parcela13: f(parcela13),
+        pplr: f(totalPplr),
         retroativo: f(retroativo.proventos),
       },
 
       deducoes: {
         irpf: f(irpf),
         irFerias: f(irFerias),
+        irPplr: f(irPplr),
+        adiantamentoPplr: f(adiantamentoPplr),
         deducaoAlimentacao: f(deducaoAlimentacao),
         inss: f(inss),
         planoSaude: f(decontoPlanoSaude),
@@ -514,6 +566,7 @@ export class PGCS {
         horasExtras: totalHorasExtras,
         ferias: extrasFerias,
         parcela13,
+        pplr: totalPplr,
         retroativo: retroativo.proventos,
         descontos: totalDeducoes,
         liquido,
@@ -794,10 +847,13 @@ export class PGCS {
         retroativo: f(0),
         ferias: f(0),
         parcela13: f(0),
+        pplr: f(0),
       },
       deducoes: {
         irpf: f(irpf),
         irFerias: f(0),
+        irPplr: f(0),
+        adiantamentoPplr: f(0),
         inss: f(inss),
         serpros: f(descontoSerpros),
         resumo: f(totalDeducoes),
@@ -812,6 +868,7 @@ export class PGCS {
         retroativo: 0,
         ferias: 0,
         parcela13: 0,
+        pplr: 0,
         descontos: totalDeducoes,
         liquido,
         alimentacao: 0,
@@ -825,4 +882,39 @@ export class PGCS {
   _formatNumber(value) {
     return formatarNumero(value);
   }
+}
+
+// Regra da linha de PPLR: valor integral e proporção de dias e faltas
+function regraPplr(pplr, integral, f) {
+  const partes = [`Integral R$ ${f(integral)}`];
+  if (pplr.dias !== pplr.diasAno) partes.push(`× ${pplr.dias}/${pplr.diasAno} dias`);
+  if (pplr.faltas > 0) partes.push(`− ${pplr.faltas * 10}% (faltas)`);
+  return partes.join(" ") + (pplr.estimativa ? " - estimativa" : "");
+}
+
+function informacoesPplr(pplr, dadosIr, foraDaFolha, f) {
+  const linhas = [
+    {
+      rotulo: `PPLR ${pplr.ano}${pplr.estimativa ? " (estimativa)" : ""}`,
+      valor:
+        `R$ ${f(pplr.total)}, pagamento ${pplr.pagamento}. Valores do Analista sem GFC; ` +
+        "com GFC a parcela variável é maior e não é publicada.",
+    },
+    {
+      rotulo: "IR sobre a PPLR (tabela anual da PLR)",
+      valor: foraDaFolha
+        ? `R$ ${f(dadosIr.valor)}, retido quando a PPLR foi paga por fora da folha`
+        : `R$ ${f(dadosIr.valor)}; sem INSS, Serpros e FGTS`,
+    },
+  ];
+  if (pplr.estimativa) {
+    const e = pplr.estimativa;
+    linhas.push({
+      rotulo: "Estimativa da PPLR",
+      valor:
+        `Lucro R$ ${f(e.lucroLiquido / 1e6)} mi → dividendo mínimo R$ ${f(e.dividendoMinimo / 1e6)} mi → ` +
+        `valor total R$ ${f(e.valorTotal / 1e6)} mi ÷ ${Math.round(e.equivalentes)} empregados equivalentes`,
+    });
+  }
+  return linhas;
 }

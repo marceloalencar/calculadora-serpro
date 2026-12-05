@@ -102,6 +102,16 @@ function calcularReducao(rendimentos, imposto, regra) {
   return arredondar(Math.min(Math.max(reducao, 0), imposto));
 }
 
+/**
+ * IRRF sobre PLR: tributação exclusiva na fonte pela tabela anual da PLR,
+ * sobre o total recebido no ano, sem deduções. Não se soma ao salário.
+ */
+export function calcularIRPLR(valor, tabela = tabelaVigente()) {
+  const faixa = tabela.plr.faixas.find((f) => valor <= f.ate);
+  const imposto = arredondar(Math.max(valor * faixa.aliquota - faixa.deducao, 0));
+  return { base: arredondar(valor), aliquota: faixa.aliquota, parcelaDeduzir: faixa.deducao, valor: imposto };
+}
+
 // FGTS truncado nos centavos, como no contracheque do 13º de 2026
 // (8% de 7.096,19 = 567,6952 → 567,69).
 export function calcularFGTS(remuneracao, tabela = tabelaVigente()) {

@@ -60,6 +60,14 @@ export default function Remuneracao({ remuneracao }) {
           />
         )}
 
+        {remuneracao.pplr !== "0,00" && (
+          <CardItem
+            title="PPLR:"
+            value={`R$ ${remuneracao.pplr}`}
+            colorClass="text-emerald-600"
+          />
+        )}
+
         {remuneracao.parcela13 !== "0,00" && (
           <CardItem
             title="13º - 1ª parcela:"

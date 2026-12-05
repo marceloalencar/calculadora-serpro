@@ -5,6 +5,7 @@ import Campo, { Secao, classeInput, classeSelect } from "./campo";
 import { formatarMinutos } from "@/service/hora-extra";
 import DecimoTerceiroForm from "./decimo-terceiro-form";
 import FeriasForm from "./ferias-form";
+import PplrForm from "./pplr-form";
 import PlanoSaudeForm from "./plano-saude-form";
 import SerprosForm from "./serpros-form";
 
@@ -42,6 +43,11 @@ export default function CalcForm({ parametros, atualizar }) {
     primeiraParcela13,
     mediaVariaveis13,
     adiantamento13,
+    pplrAno,
+    pplrDias,
+    pplrFaltas,
+    pplrLucro,
+    pplrForaDaFolha,
   } = parametros;
   const mensal = folha !== "decimoTerceiro";
   const retroativo = pgcs.periodos.find((p) => p.inicio === periodo)?.retroativo;
@@ -199,6 +205,17 @@ export default function CalcForm({ parametros, atualizar }) {
             diasFeriasVendidos={diasFeriasVendidos}
             mediaHorasExtrasFerias={mediaHorasExtrasFerias}
             primeiraParcela13={primeiraParcela13}
+            atualizar={atualizar}
+          />
+        )}
+
+        {mensal && (
+          <PplrForm
+            pplrAno={pplrAno}
+            pplrDias={pplrDias}
+            pplrFaltas={pplrFaltas}
+            pplrLucro={pplrLucro}
+            pplrForaDaFolha={pplrForaDaFolha}
             atualizar={atualizar}
           />
         )}
