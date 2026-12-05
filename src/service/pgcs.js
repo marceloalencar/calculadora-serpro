@@ -4,6 +4,7 @@ import { Serpros } from "./serpros";
 import * as dados from "@/data/pgcs";
 import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
 import { tabelaVigente } from "@/data/tributos";
+import { formatarNumero, formatarPercentual } from "@/util/formato";
 
 const arredondar = (valor) => Math.round(valor * 100) / 100;
 
@@ -130,50 +131,146 @@ export class PGCS {
 
     const liquido = arredondar(totalBruto - totalDeducoes);
     const gratificacaoPerc = this.calculadora.p_gratificacao[classe];
+    const f = formatarNumero;
+
+    const detalhamento = {
+      proventos: [
+        { rotulo: "Salário base", valor: base, regra: `Nível ${nivel}-${degrau}` },
+        {
+          rotulo: "Gratificação (GHA)",
+          valor: gratificao,
+          regra: `${classe}: ${formatarPercentual(gratificacaoPerc)} do salário base`,
+        },
+        { rotulo: "GFE", valor: gfe, regra: `Função nível ${gfeIndex}` },
+        { rotulo: "GFC", valor: gfc, regra: `Função nível ${gfcIndex}` },
+      ].filter((item) => item.valor > 0),
+
+      descontos: [
+        {
+          rotulo: "INSS",
+          valor: inss,
+          regra: `Progressivo sobre R$ ${f(dadosInss.base)} (teto R$ ${f(tabela.inss.teto)})`,
+        },
+        {
+          rotulo: "Imposto de Renda (IRRF)",
+          valor: irpf,
+          regra:
+            `${formatarPercentual(dadosIrrf.aliquota)} sobre R$ ${f(dadosIrrf.base)} − R$ ${f(dadosIrrf.parcelaDeduzir)}` +
+            (dadosIrrf.reducao > 0
+              ? ` − redução Lei 15.270 R$ ${f(dadosIrrf.reducao)}`
+              : ""),
+        },
+        dadosSerpros && {
+          rotulo: "Serpros - contribuição básica",
+          valor: dadosSerpros.contribuicaoBasica,
+          regra: `1% de R$ ${f(totalBruto)}`,
+        },
+        dadosSerpros && {
+          rotulo: "Serpros - contribuição variável",
+          valor: dadosSerpros.contribuicaoVariavel,
+          regra: `${percentualSerpros || 0}% sobre o que excede 8 VRS`,
+        },
+        dadosSerpros &&
+          dadosSerpros.contribuicaoRisco > 0 && {
+            rotulo: "Serpros - contribuição de risco",
+            valor: dadosSerpros.contribuicaoRisco,
+            regra: `Idade na adesão: ${idadeSerpros}`,
+          },
+        dadosPlano && {
+          rotulo: "Plano de saúde (PAS)",
+          valor: decontoPlanoSaude,
+          regra: `Mensalidade R$ ${f(dadosPlano.mensalidade)} − participação R$ ${f(dadosPlano.participacao)}`,
+        },
+        checkOdontologico && {
+          rotulo: "Plano odontológico (PAS)",
+          valor: descontoOdontologico,
+          regra: "Valor fixo",
+        },
+        checkAlimentacao && {
+          rotulo: "Auxílio-alimentação (participação)",
+          valor: deducaoAlimentacao,
+          regra: `8% de R$ ${f(alimentacao)}`,
+        },
+      ].filter(Boolean),
+
+      informacoes: [
+        { rotulo: "Base de cálculo do INSS", valor: `R$ ${f(dadosInss.base)}` },
+        {
+          rotulo: "Alíquota efetiva do INSS",
+          valor: formatarPercentual(dadosInss.aliquotaEfetiva),
+        },
+        { rotulo: "Base de cálculo do IR", valor: `R$ ${f(dadosIrrf.base)}` },
+        {
+          rotulo: "Deduções do IR",
+          valor: dadosIrrf.usouSimplificado
+            ? `R$ ${f(dadosIrrf.deducoes)} (desconto simplificado)`
+            : `R$ ${f(dadosIrrf.deducoes)} (INSS, Serpros e dependentes)`,
+        },
+        {
+          rotulo: "Alíquota efetiva do IR",
+          valor: formatarPercentual(dadosIrrf.aliquotaEfetiva),
+        },
+        { rotulo: "Auxílio-alimentação (pago à parte)", valor: `R$ ${f(alimentacao)}` },
+        {
+          rotulo: `FGTS (${formatarPercentual(tabela.fgts)}, depositado pela empresa)`,
+          valor: `R$ ${f(fgts)}`,
+        },
+        { rotulo: "Tabelas de impostos", valor: tabela.descricao },
+      ],
+    };
 
     return {
       remuneracao: {
-        base: this._formatNumber(base),
-        liquido: this._formatNumber(liquido),
-        gratificao: this._formatNumber(gratificao),
+        base: f(base),
+        liquido: f(liquido),
+        gratificao: f(gratificao),
         gratificacaoPerc: gratificacaoPerc * 100,
-        gfe: this._formatNumber(gfe),
+        gfe: f(gfe),
         gfeIndex: gfeIndex,
-        gfc: this._formatNumber(gfc),
+        gfc: f(gfc),
         gfcIndex: gfcIndex,
-        resumo: this._formatNumber(totalBruto),
+        resumo: f(totalBruto),
       },
 
       deducoes: {
-        irpf: this._formatNumber(irpf),
-        deducaoAlimentacao: this._formatNumber(deducaoAlimentacao),
-        inss: this._formatNumber(inss),
-        planoSaude: this._formatNumber(decontoPlanoSaude),
-        planoOdontologico: this._formatNumber(descontoOdontologico),
-        serpros: this._formatNumber(descontoSerpros),
-        resumo: this._formatNumber(totalDeducoes),
-        baseInss: this._formatNumber(dadosInss.base),
-        baseIrpf: this._formatNumber(dadosIrrf.base),
+        irpf: f(irpf),
+        deducaoAlimentacao: f(deducaoAlimentacao),
+        inss: f(inss),
+        planoSaude: f(decontoPlanoSaude),
+        planoOdontologico: f(descontoOdontologico),
+        serpros: f(descontoSerpros),
+        resumo: f(totalDeducoes),
+        baseInss: f(dadosInss.base),
+        baseIrpf: f(dadosIrrf.base),
         aliquotaIrpf: (dadosIrrf.aliquota * 100).toLocaleString("pt-BR", {
           maximumFractionDigits: 2,
         }),
-        aliquotaEfetivaIrpf: this._formatNumber(dadosIrrf.aliquotaEfetiva * 100),
-        reducaoIrpf: this._formatNumber(dadosIrrf.reducao),
+        aliquotaEfetivaIrpf: f(dadosIrrf.aliquotaEfetiva * 100),
+        reducaoIrpf: f(dadosIrrf.reducao),
       },
 
       outros: {
-        alimentacao: this._formatNumber(alimentacao),
-        fgts: this._formatNumber(fgts),
+        alimentacao: f(alimentacao),
+        fgts: f(fgts),
         fgtsPerc: tabela.fgts * 100,
       },
 
-      totais: this._formatNumber(liquido + alimentacao),
+      totais: f(liquido + alimentacao),
       vigenciaTributos: tabela.descricao,
+
+      valores: {
+        bruto: totalBruto,
+        descontos: totalDeducoes,
+        liquido,
+        alimentacao,
+        recebido: liquido + alimentacao,
+        fgts,
+      },
+      detalhamento,
     };
   }
 
   _formatNumber(value) {
-    const options = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-    return value.toLocaleString("pt-BR", options);
+    return formatarNumero(value);
   }
 }
