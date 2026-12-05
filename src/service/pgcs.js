@@ -1,24 +1,15 @@
 import { Calculadora } from "./calc";
 import { PlanoSaude } from "./plano-saude";
 import { Serpros } from "./serpros";
+import * as dados from "@/data/pgcs";
 
 export class PGCS {
   constructor() {
-    this.niveis = Array.from({ length: 22 }, (x, i) => i + 101);
-    this.degraus = ["A", "B"];
-    this.gratificaoes = ["Classe I", "Classe II", "Classe III"];
-    this.gfe = [
-      0, 519.04, 562.65, 609.91, 661.15, 716.67, 776.90, 842.12, 912.87, 989.57,
-      1072.67, 1162.81, 1260.46, 1366.36, 1481.13, 1605.48, 1740.37, 1886.57,
-      2045.05, 2216.85, 2403.08, 2604.90, 2823.74, 3060.91, 3318.01, 3596.78,
-      3898.87, 4226.40, 4581.42, 4966.26, 5383.40, 5835.62, 6325.79, 6857.20,
-      7433.17, 8057.59, 8734.38, 9468.08, 10263.41, 11125.53, 12060.05,
-    ];
-
-    this.gfc = [
-      0, 4229.15, 4998.09, 5767.00, 7689.35, 8073.81, 8458.33, 8842.74, 10765.13,
-      11534.06, 12302.96, 14609.81, 14994.27, 15378.74, 18070.02, 20376.77,
-    ];
+    this.niveis = Object.keys(dados.tabelaSalarial).map(Number);
+    this.degraus = dados.degraus;
+    this.gratificaoes = Object.keys(dados.gratificacoes);
+    this.gfe = dados.gfe;
+    this.gfc = dados.gfc;
 
     this.calculadora = new Calculadora();
     this.planoSaude = new PlanoSaude();
