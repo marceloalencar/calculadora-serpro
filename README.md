@@ -1,5 +1,9 @@
 ![GitHub CI](https://github.com/tacsio/calculadora-serpro/actions/workflows/nextjs.yml/badge.svg)
 
+## Documentação
+
+- [PPLR: cálculo, fontes e como atualizar a cada ano](docs/pplr.md)
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started
