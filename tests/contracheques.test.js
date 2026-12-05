@@ -41,7 +41,7 @@ describe("contracheque de mês sem férias", () => {
   });
 });
 
-describe("contracheque com contribuição variável do Serpros em dobro", () => {
+describe("contracheque de 11/2026: contribuição variável do Serpros de 10%", () => {
   it("IRRF sobre salário, GHA e GFE, descontando INSS e Serpros", () => {
     // Salário 7.888,25 + GHA 1.502,78 + GFE 1.260,46 (salário de férias
     // tributado à parte); Serpros 127,82 + 820,82.

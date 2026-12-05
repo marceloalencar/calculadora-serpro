@@ -94,7 +94,7 @@ export const ajuda = {
   },
   percentualSerpros: {
     texto:
-      "Percentual da contribuição variável (0% a 15%), aplicado sobre o salário de contribuição menos 8 VRS do período.",
+      "Percentual da contribuição variável (0% a 15%), aplicado sobre o salário de contribuição menos 8 VRS do período. O participante pode mudar o percentual quando quiser; a mudança vale a partir do mês seguinte.",
     fonte: FONTES.serpros,
   },
   idadeSerpros: {
