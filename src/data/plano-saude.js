@@ -92,8 +92,12 @@ export const tabelasParticipacao = [
     vigencia: "2024-12",
     descricao: "Participação do Serpro de dezembro/2024",
     // 2024-Valores-de-participacao-SERPRO-Grupo-I-2024-impactomedica-final.pdf
+    // O PDF traz R$ 380,07 para os níveis 101 a 104, mas a folha desconta
+    // 1 centavo a menos por pessoa: titular e dependente de 24 a 28 anos
+    // pagaram 2 × 304,28 = 608,56 em 12/2024 e em 06/2025, e não
+    // 2 × (684,36 − 380,07) = 608,58. Usa-se 380,08, o valor efetivo da folha.
     grupos: [
-      { ateNivel: 104, participacao: 380.07, minimo: 108.38 },
+      { ateNivel: 104, participacao: 380.08, minimo: 108.38 },
       { ateNivel: 122, participacao: 304.64, minimo: 118.84 },
     ],
   },

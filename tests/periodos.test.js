@@ -213,7 +213,7 @@ describe("contracheque de 12/2025 (101-A, período 12/2025)", () => {
 
 describe("plano de saúde por período (titular 29 anos, nível 101)", () => {
   it.each([
-    ["2025-05", 797.95 - 380.07],
+    ["2025-05", 797.95 - 380.08], // participação efetiva da folha (PDF: 380,07)
     ["2025-09", 797.95 - 456.1],
     ["2025-10", 797.95 - 456.1],
     ["2025-12", 1032.47 - 590.15],
@@ -435,5 +435,18 @@ describe("plano odontológico por período (50% da mensalidade por pessoa)", () 
 describe("contracheque de 03/2024: odontológico de R$ 5,00", () => {
   it("metade de R$ 9,99 = 4,995 → 5,00 (empate vai para o par)", () => {
     expect(odontologicoVigente("2024-03")).toBe(5.0);
+  });
+});
+
+describe("contracheques de 12/2024 e 06/2025: plano de saúde de R$ 608,56", () => {
+  it("titular (28) e dependente (26) na faixa 24–28: 2 × 304,28", () => {
+    const r = calcular({
+      periodo: "2025-05",
+      nivel: 101,
+      degrau: "A",
+      idade: 28,
+      idadesDependentesPlano: [26],
+    });
+    expect(r.deducoes.planoSaude).toBe("608,56");
   });
 });
