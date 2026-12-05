@@ -8,6 +8,7 @@ import { compararSimulacoes } from "@/service/comparacao";
 import Cabecalho from "./cabecalho";
 import Comparacao from "./comparacao";
 import Dashboard from "./dashboard";
+import Periodos from "./periodos";
 import CalcForm from "./form";
 import SeletorSimulacao from "./seletor-simulacao";
 
@@ -84,6 +85,10 @@ export default function Calculator() {
         </h2>
       )}
       <Dashboard data={resultados[ativa]} />
+
+      <Periodos
+        selecionados={(comparar ? simulacoes : [simulacoes[0]]).map((p) => p.periodo)}
+      />
     </div>
   );
 }

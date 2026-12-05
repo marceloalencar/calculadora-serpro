@@ -1,5 +1,8 @@
+import { periodoMaisRecente } from "./periodos";
+
 // Valores iniciais de uma simulação.
 export const parametrosPadrao = {
+  periodo: periodoMaisRecente,
   nivel: 101,
   degrau: "A",
   classe: "Classe I",

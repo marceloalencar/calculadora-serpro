@@ -2,13 +2,12 @@ import * as pgcs from "@/data/pgcs";
 
 export class Calculadora {
   constructor() {
-    this.alimentacao = pgcs.alimentacao.valor;
-    this.p_alimentacao = pgcs.alimentacao.participacao;
+    this.p_alimentacao = pgcs.participacaoAlimentacao;
     this.p_gratificacao = pgcs.gratificacoes;
   }
 
-  calcularBase(nivelAtual, degrauAtual) {
-    return pgcs.tabelaSalarial[nivelAtual][degrauAtual];
+  calcularBase(tabelaSalarial, nivel, degrau) {
+    return tabelaSalarial[nivel][degrau];
   }
 
   calcularGratificacao(classe, base) {

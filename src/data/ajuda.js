@@ -20,6 +20,14 @@ const FONTES = {
 };
 
 export const ajuda = {
+  periodo: {
+    texto:
+      "Mês de referência do cálculo. Cada período usa a tabela salarial, a GFE, a GFC, o auxílio-alimentação, o VRS do Serpros e as tabelas de INSS e IR que valiam na época. Veja o que mudou em cada um na seção \"Períodos\", no fim da página.",
+    fonte: {
+      rotulo: "Série histórica das tabelas (Portal da Transparência Serpro)",
+      url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/carreiras/serie-historica",
+    },
+  },
   nivel: {
     texto:
       "Nível salarial na tabela PGCS do Analista 8h (101 a 122). Define o salário base junto com o degrau.",
@@ -51,7 +59,7 @@ export const ajuda = {
   },
   alimentacao: {
     texto:
-      "Auxílio-alimentação de R$ 1.375,44, pago à parte e sem incidência de IR ou INSS. Há desconto de 8% em folha (TIQUETE ALIMENTACAO-8%).",
+      "Auxílio-alimentação (R$ 1.375,44 a partir de 05/2026; R$ 1.308,50 antes), pago à parte e sem incidência de IR ou INSS. Há desconto de 8% em folha (TIQUETE ALIMENTACAO-8%).",
   },
   sindicato: {
     texto:
@@ -63,7 +71,7 @@ export const ajuda = {
   },
   planoSaude: {
     texto:
-      "PAS/Serpro, só o titular: mensalidade da faixa etária menos a participação da empresa (R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
+      "PAS/Serpro, só o titular: mensalidade da faixa etária menos a participação do Serpro (desde 12/2025: R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
     fonte: FONTES.planoSaude,
   },
   idade: {
@@ -76,12 +84,12 @@ export const ajuda = {
   },
   serpros: {
     texto:
-      "Previdência complementar Serpros PS-II. Contribuição básica de 1% do salário de contribuição (salário + gratificação + GFE + GFC) e variável escolhida pelo participante, de 0% a 15%, sobre o que exceder 8 VRS (R$ 4.573,60). As duas reduzem a base do IR.",
+      "Previdência complementar Serpros PS-II. Contribuição básica de 1% do salário de contribuição (salário + gratificação + GFE + GFC) e variável escolhida pelo participante, de 0% a 15%, sobre o que exceder 8 VRS (Valor de Referência Serpros, reajustado todo maio: R$ 571,70 desde 05/2026). As duas reduzem a base do IR.",
     fonte: FONTES.serpros,
   },
   percentualSerpros: {
     texto:
-      "Percentual da contribuição variável (0% a 15%), aplicado sobre o salário de contribuição menos 8 VRS (8 × R$ 571,70).",
+      "Percentual da contribuição variável (0% a 15%), aplicado sobre o salário de contribuição menos 8 VRS do período.",
     fonte: FONTES.serpros,
   },
   idadeSerpros: {
@@ -91,7 +99,7 @@ export const ajuda = {
   },
   minutosHoraExtra50: {
     texto:
-      "Minutos de hora extra com adicional de 50%. Valor da hora = (salário + GHA + GFE + GFC) ÷ 200; com o adicional, × 1,5. Incide INSS, IR e FGTS; não entra na base do Serpros nem do sindicato. A hora extra é paga no mês seguinte, com a remuneração do mês em que foi feita. Ex.: 483 min = 8h03.",
+      "Minutos de hora extra com adicional de 50%. Valor da hora = (salário + GHA + GFE + GFC) ÷ 200; com o adicional, × 1,5. Incide INSS, IR e FGTS; não entra na base do Serpros nem do sindicato. A hora extra é paga no mês seguinte, com a remuneração do mês em que foi feita: escolha o período e o nível daquele mês. Ex.: 483 min = 8h03.",
   },
   minutosHoraExtra100: {
     texto:

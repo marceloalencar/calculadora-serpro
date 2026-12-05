@@ -1,3 +1,5 @@
+import { porVigencia } from "./vigencia";
+
 // Tabelas de tributos por período de vigência.
 // Para incluir um novo período, adicione um objeto no início da lista
 // com a data de início da vigência ("AAAA-MM").
@@ -5,7 +7,7 @@
 export const tabelasTributos = [
   {
     vigencia: "2026-01",
-    descricao: "A partir de 01/2026",
+    descricao: "Impostos a partir de 01/2026",
 
     // INSS (empregado) - Portaria Interministerial MPS/MF nº 13/2026
     // Alíquotas progressivas: cada uma incide apenas sobre a parcela da faixa.
@@ -49,12 +51,40 @@ export const tabelasTributos = [
     // FGTS (recolhido pela empresa, não descontado)
     fgts: 0.08,
   },
+  {
+    vigencia: "2025-05",
+    descricao: "Impostos de 05/2025 a 12/2025",
+
+    // INSS 2025 (teto R$ 8.157,41). Confere com contracheque de 11/2025: R$ 951,62
+    inss: {
+      teto: 8157.41,
+      faixas: [
+        { ate: 1518.0, aliquota: 0.075 },
+        { ate: 2793.88, aliquota: 0.09 },
+        { ate: 4190.83, aliquota: 0.12 },
+        { ate: 8157.41, aliquota: 0.14 },
+      ],
+    },
+
+    // IRRF - tabela progressiva mensal de 05/2025, sem a
+    // redução da Lei 15.270/2025, que só vale a partir de 01/2026
+    irrf: {
+      faixas: [
+        { ate: 2428.8, aliquota: 0, deducao: 0 },
+        { ate: 2826.65, aliquota: 0.075, deducao: 182.16 },
+        { ate: 3751.05, aliquota: 0.15, deducao: 394.16 },
+        { ate: 4664.68, aliquota: 0.225, deducao: 675.49 },
+        { ate: Infinity, aliquota: 0.275, deducao: 908.73 },
+      ],
+      deducaoDependente: 189.59,
+      descontoSimplificado: 607.2,
+      reducao: null,
+    },
+
+    fgts: 0.08,
+  },
 ];
 
 export function tabelaVigente(competencia) {
-  if (!competencia) return tabelasTributos[0];
-  return (
-    tabelasTributos.find((t) => t.vigencia <= competencia) ??
-    tabelasTributos[tabelasTributos.length - 1]
-  );
+  return porVigencia(tabelasTributos, competencia);
 }

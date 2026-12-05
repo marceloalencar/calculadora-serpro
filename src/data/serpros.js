@@ -1,10 +1,25 @@
 // Serpros - Plano PS-II
 // https://semprecomvoce.serpros.com.br/
 
+import { porVigencia } from "./vigencia";
+
 // Valor de Referência Serpros (VRS), reajustado todo mês de maio pelo INPC.
-// Histórico: 05/2024 R$ 521,39 | 05/2025 R$ 549,13 | 05/2026 R$ 571,70
-// https://serpros.com.br/2026/05/22/o-valor-de-referencia-do-ps-ii-e-reajustado-para-r57170/
-export const vrs = 571.7;
+// https://serpros.com.br/tag/vrs/
+export const historicoVrs = [
+  // https://serpros.com.br/2026/05/22/o-valor-de-referencia-do-ps-ii-e-reajustado-para-r57170/
+  { vigencia: "2026-05", valor: 571.7 },
+  // https://serpros.com.br/2025/05/12/atualizacao-do-valor-de-referencia-serpro-ii-vrs-maio-2025/
+  // Confere com contracheque de 04/2026 (contribuição variável de 5% = R$ 364,77)
+  { vigencia: "2025-05", valor: 549.13 },
+  { vigencia: "2024-05", valor: 521.39 },
+];
+
+export function vrsVigente(competencia) {
+  return porVigencia(historicoVrs, competencia).valor;
+}
+
+// VRS mais recente
+export const vrs = vrsVigente();
 
 // Contribuição básica: percentual sobre o salário de contribuição
 export const percentualBasico = 0.01;

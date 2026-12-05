@@ -3,7 +3,7 @@ import { PlanoSaude } from "./plano-saude";
 import { Serpros } from "./serpros";
 import * as dados from "@/data/pgcs";
 import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
-import { tabelaVigente } from "@/data/tributos";
+import { dadosDoPeriodo, periodos } from "@/data/periodos";
 import { formatarNumero, formatarPercentual } from "@/util/formato";
 import { calcularHoraExtra, formatarMinutos } from "./hora-extra";
 
@@ -11,11 +11,13 @@ const arredondar = (valor) => Math.round(valor * 100) / 100;
 
 export class PGCS {
   constructor() {
-    this.niveis = Object.keys(dados.tabelaSalarial).map(Number);
+    const { carreira } = dadosDoPeriodo();
+    this.niveis = Object.keys(carreira.tabelaSalarial).map(Number);
     this.degraus = dados.degraus;
     this.gratificaoes = Object.keys(dados.gratificacoes);
-    this.gfe = dados.gfe;
-    this.gfc = dados.gfc;
+    this.gfe = carreira.gfe;
+    this.gfc = carreira.gfc;
+    this.periodos = periodos;
     this.percentualSindicatoPadrao = dados.sindicato.percentual;
 
     this.calculadora = new Calculadora();
@@ -41,10 +43,18 @@ export class PGCS {
     outrosDescontos = 0,
     minutosHoraExtra50 = 0,
     minutosHoraExtra100 = 0,
+    periodo,
   }) {
-    let base = this.calculadora.calcularBase(nivel, degrau);
-    let gfe = this.gfe[gfeIndex];
-    let gfc = this.gfc[gfcIndex];
+    const {
+      periodo: dadosPeriodo,
+      carreira,
+      tributos: tabela,
+      vrs,
+    } = dadosDoPeriodo(periodo);
+
+    let base = this.calculadora.calcularBase(carreira.tabelaSalarial, nivel, degrau);
+    let gfe = carreira.gfe[gfeIndex] ?? 0;
+    let gfc = carreira.gfc[gfcIndex] ?? 0;
     let alimentacao = 0;
     let deducaoAlimentacao = 0;
     let decontoPlanoSaude = 0;
@@ -54,7 +64,7 @@ export class PGCS {
     let descontoSerpros = 0;
 
     if (checkAlimentacao) {
-      alimentacao = this.calculadora.alimentacao;
+      alimentacao = carreira.alimentacao;
     }
 
     //REAJUSTE
@@ -79,9 +89,13 @@ export class PGCS {
     }
 
     //Plano saude
-    if (idade) {
-      dadosPlano = this.planoSaude.calculate({ idade, nivel });
-      decontoPlanoSaude = arredondar(dadosPlano.desconto);
+    if (idade !== undefined && idade !== "") {
+      dadosPlano = this.planoSaude.calculate({
+        nivel,
+        idade,
+        competencia: dadosPeriodo.inicio,
+      });
+      decontoPlanoSaude = dadosPlano.desconto;
     }
 
     //Plano odontologico
@@ -123,6 +137,7 @@ export class PGCS {
         idadeSerpros,
         percentualSerpros,
         salarioContribuicao: remuneracaoFixa,
+        vrs,
       });
       dadosSerpros = {
         contribuicaoBasica: arredondar(calculo.contribuicaoBasica),
@@ -146,7 +161,6 @@ export class PGCS {
     const descontoOutros = arredondar(Math.max(Number(outrosDescontos) || 0, 0));
 
     //TRIBUTOS
-    const tabela = tabelaVigente();
     const fgts = calcularFGTS(totalBruto, tabela);
     const dadosInss = calcularINSS(totalBruto, tabela);
     const inss = dadosInss.valor;
@@ -216,7 +230,7 @@ export class PGCS {
         dadosSerpros && {
           rotulo: "Serpros - contribuição variável",
           valor: dadosSerpros.contribuicaoVariavel,
-          regra: `${percentualSerpros || 0}% sobre o que excede 8 VRS`,
+          regra: `${percentualSerpros || 0}% sobre o que excede 8 VRS (8 × R$ ${f(vrs)})`,
         },
         dadosSerpros &&
           dadosSerpros.contribuicaoRisco > 0 && {
@@ -273,7 +287,18 @@ export class PGCS {
           rotulo: `FGTS (${formatarPercentual(tabela.fgts)}, depositado pela empresa)`,
           valor: `R$ ${f(fgts)}`,
         },
-        { rotulo: "Tabelas de impostos", valor: tabela.descricao },
+        { rotulo: "Período de referência", valor: dadosPeriodo.rotulo },
+        { rotulo: "Tabela salarial", valor: carreira.descricao },
+        { rotulo: "Tabelas de INSS e IR", valor: tabela.descricao },
+        { rotulo: "VRS (Serpros)", valor: `R$ ${f(vrs)}` },
+        ...(dadosPlano
+          ? [
+              {
+                rotulo: "Plano de saúde",
+                valor: `${dadosPlano.tabelas.mensalidade.descricao}; ${dadosPlano.tabelas.participacao.descricao.toLowerCase()}`,
+              },
+            ]
+          : []),
       ],
     };
 
@@ -318,6 +343,7 @@ export class PGCS {
 
       totais: f(liquido + alimentacao),
       vigenciaTributos: tabela.descricao,
+      periodo: dadosPeriodo,
 
       valores: {
         bruto: totalBruto,

@@ -29,11 +29,29 @@ export default function CalcForm({ parametros, atualizar }) {
     minutosHoraExtra50,
     minutosHoraExtra100,
     reajuste,
+    periodo,
   } = parametros;
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="mt-8">
       <div className="space-y-12">
+        <Secao titulo="Período" subtitulo="Mês de referência das tabelas salariais e de impostos">
+          <Campo id="periodo" rotulo="Período de referência" largura="w-56">
+            <select
+              id="periodo"
+              className={classeSelect}
+              onChange={(e) => atualizar({ periodo: e.target.value })}
+              value={periodo}
+            >
+              {pgcs.periodos.map((p) => (
+                <option key={p.inicio} value={p.inicio}>
+                  {p.rotulo}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        </Secao>
+
         <Secao titulo="Carreira" subtitulo="Posição na tabela salarial">
           <Campo id="nivel" rotulo="Nível">
             <select
