@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parametrosPadrao } from "@/data/parametros-padrao";
 import { dadosDoPeriodo, periodos } from "@/data/periodos";
 import { porVigencia } from "@/data/vigencia";
+import { odontologicoVigente } from "@/data/plano-saude";
 import { PGCS } from "@/service/pgcs";
 import { calcularINSS, calcularIRRF } from "@/service/tributos";
 
@@ -394,5 +395,45 @@ describe("retroativo hipotético (reajuste futuro)", () => {
   it.each([1, 2, 7])("proporcional aos meses (%i)", (meses) => {
     const r = calcular({ ...parametros, reajuste: 5, retroativoMeses: meses });
     expect(linha(r, "Retroativo - salário")).toBeCloseTo(meses * 479.36, 2);
+  });
+});
+
+describe("plano odontológico por período (50% da mensalidade por pessoa)", () => {
+  it.each([
+    ["2025-05", 5.04], // metade de R$ 10,09 = 5,045, para baixo
+    ["2025-08", 5.33], // reajuste de 5,711%: R$ 10,66 a partir de 08/2025
+    ["2026-05", 5.33],
+  ])("%s: R$ %f por pessoa", (periodo, valor) => {
+    expect(dadosDoPeriodo(periodo).odontologico).toBe(valor);
+  });
+
+  it("contracheque de 06/2025: titular + 1 dependente = R$ 10,08", () => {
+    const r = new PGCS().calculate({
+      periodo: "2025-05",
+      nivel: 101,
+      degrau: "A",
+      classe: "Classe I",
+      gfeIndex: 12,
+      pessoasOdontologico: 2,
+    });
+    expect(r.deducoes.planoOdontologico).toBe("10,08");
+  });
+
+  it("contracheque de 08/2025 em diante: titular + 1 dependente = R$ 10,66", () => {
+    const r = new PGCS().calculate({
+      periodo: "2025-08",
+      nivel: 101,
+      degrau: "A",
+      classe: "Classe I",
+      gfeIndex: 12,
+      pessoasOdontologico: 2,
+    });
+    expect(r.deducoes.planoOdontologico).toBe("10,66");
+  });
+});
+
+describe("contracheque de 03/2024: odontológico de R$ 5,00", () => {
+  it("metade de R$ 9,99 = 4,995 → 5,00 (empate vai para o par)", () => {
+    expect(odontologicoVigente("2024-03")).toBe(5.0);
   });
 });

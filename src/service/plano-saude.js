@@ -5,7 +5,6 @@ const arredondar = (valor) => Math.round(valor * 100) / 100;
 export class PlanoSaude {
   constructor() {
     this.faixas = dados.faixasEtarias;
-    this.odontologico = dados.odontologico;
   }
 
   /**

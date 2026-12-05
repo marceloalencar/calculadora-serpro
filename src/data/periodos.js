@@ -1,6 +1,6 @@
 import { tabelasCarreira } from "./pgcs";
 import { vrsVigente } from "./serpros";
-import { tabelasPlano } from "./plano-saude";
+import { odontologicoVigente, tabelasPlano } from "./plano-saude";
 import { tabelaVigente } from "./tributos";
 import { porVigencia } from "./vigencia";
 
@@ -65,8 +65,15 @@ export const periodos = [
     ],
   },
   {
+    inicio: "2025-08",
+    rotulo: "08/2025",
+    mudancas: [
+      "Plano odontológico: mensalidade de R$ 10,09 → R$ 10,66 por beneficiário (reajuste de 5,711%); o empregado paga 50%: R$ 5,04 → R$ 5,33 por pessoa",
+    ],
+  },
+  {
     inicio: "2025-05",
-    rotulo: "05/2025 a 08/2025",
+    rotulo: "05/2025 a 07/2025",
     mudancas: [
       "Data-base do ACT 2025/2027, ainda não assinado: a folha continua com as tabelas de maio/2024 (ACT 2024/2025)",
       "IR: nova tabela mensal (isenção até R$ 2.428,80; desconto simplificado de R$ 607,20)",
@@ -93,5 +100,6 @@ export function dadosDoPeriodo(inicio = periodoMaisRecente) {
     tributos: tabelaVigente(periodo.inicio),
     vrs: vrsVigente(periodo.inicio),
     plano: tabelasPlano(periodo.inicio),
+    odontologico: odontologicoVigente(periodo.inicio),
   };
 }

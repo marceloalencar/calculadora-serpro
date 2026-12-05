@@ -87,7 +87,7 @@ export const ajuda = {
     fonte: FONTES.planoSaude,
   },
   odontologico: {
-    texto: "Plano odontológico PAS: R$ 5,33 por mês por pessoa. Informe quantas pessoas usam o plano (titular + dependentes); 0 = não usa.",
+    texto: "Plano odontológico PAS: o empregado paga 50% da mensalidade de cada pessoa (titular e dependentes): R$ 5,33 desde 08/2025 (mensalidade de R$ 10,66) e R$ 5,04 de 08/2024 a 07/2025 (metade de R$ 10,09 = 5,045; na folha, o meio centavo vai para o centavo par). O reajuste é anual, em agosto. Informe quantas pessoas usam o plano; 0 = não usa. Agregados pagam a mensalidade integral, o que o simulador não considera.",
     fonte: FONTES.planoSaude,
   },
   serpros: {

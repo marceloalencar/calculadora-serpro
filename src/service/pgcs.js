@@ -137,7 +137,7 @@ export class PGCS {
     const pessoasOdonto = Math.max(Math.floor(Number(pessoasOdontologico) || 0), 0);
     if (pessoasOdonto > 0) {
       descontoOdontologico = arredondar(
-        this.planoSaude.odontologico * pessoasOdonto
+        dadosDoMes.odontologico * pessoasOdonto
       );
     }
 
@@ -425,7 +425,7 @@ export class PGCS {
         pessoasOdonto > 0 && {
           rotulo: "Plano odontológico (PAS)",
           valor: descontoOdontologico,
-          regra: `${pessoasOdonto} × R$ ${f(this.planoSaude.odontologico)}`,
+          regra: `${pessoasOdonto} × R$ ${f(dadosDoMes.odontologico)}`,
         },
         checkAlimentacao && {
           rotulo: "Auxílio-alimentação (participação)",

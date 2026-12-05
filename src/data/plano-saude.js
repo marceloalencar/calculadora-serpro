@@ -7,6 +7,7 @@
 // = 442,32 + 295,34 = 737,66; 04/2026 (só titular) = 442,32.
 
 import { porVigencia } from "./vigencia";
+import { arredondarFolha } from "@/util/arredondamento";
 
 export const faixasEtarias = [
   "0 – 18",
@@ -105,6 +106,27 @@ export function tabelasPlano(competencia) {
   };
 }
 
-// Plano odontológico: valor fixo mensal por pessoa (titular e dependentes).
-// Contracheque com titular + 1 dependente: R$ 10,66.
-export const odontologico = 5.33;
+// Plano odontológico (PAS Odonto/Serpro, INPAO): mensalidade integral por
+// beneficiário. É paritário: o empregado paga 50% dele e de cada dependente
+// (o agregado paga a mensalidade integral). Reajuste anual em agosto.
+export const tabelasOdontologico = [
+  // Comunicado de 17/07/2025: reajuste de 5,711%, efeitos a partir de
+  // 01/08/2025. Contracheque com titular + 1 dependente: R$ 10,66.
+  { vigencia: "2025-08", integral: 10.66 },
+  // Comunicado de 11/09/2024: reajuste de 1,026% (+R$ 0,10), efeitos a
+  // partir de 01/08/2024, na folha de 09/2024. Contracheque de 06/2025 com
+  // titular + 1 dependente: 2 × 5,04 = R$ 10,08.
+  { vigencia: "2024-08", integral: 10.09 },
+  // Valor anterior (10,09 − 0,10). Contracheque de 03/2024: R$ 5,00.
+  { vigencia: "2023-08", integral: 9.99 },
+];
+
+export const participacaoEmpregadoOdontologico = 0.5;
+
+/** Valor descontado do empregado por pessoa (titular ou dependente). */
+export function odontologicoVigente(competencia) {
+  const { integral } = porVigencia(tabelasOdontologico, competencia);
+  // Empate no meio centavo vai para o par, como na folha:
+  // 9,99 ÷ 2 = 4,995 → 5,00 (03/2024); 10,09 ÷ 2 = 5,045 → 5,04 (06/2025)
+  return arredondarFolha(integral * participacaoEmpregadoOdontologico);
+}
