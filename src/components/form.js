@@ -2,10 +2,23 @@
 
 import { PGCS } from "@/service/pgcs";
 import { useEffect, useState } from "react";
+import Campo, { Secao, classeInput, classeSelect } from "./campo";
 import PlanoSaudeForm from "./plano-saude-form";
 import SerprosForm from "./serpros-form";
 
 const pgcs = new PGCS();
+
+const FONTES = [
+  {
+    rotulo: "Tabelas salariais (Portal da Transparência Serpro)",
+    url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/carreiras",
+  },
+  {
+    rotulo: "Regulamentos do plano de saúde PAS/Serpro",
+    url: "https://www.passerpro.qualirede.com.br/regulamentos/",
+  },
+  { rotulo: "Serpros - Plano PS-II", url: "https://semprecomvoce.serpros.com.br/" },
+];
 
 export default function CalcForm({ setData }) {
   const [nivel, setNivel] = useState(101);
@@ -13,6 +26,7 @@ export default function CalcForm({ setData }) {
   const [classe, setClasse] = useState("Classe I");
   const [gfeIndex, setGfeIndex] = useState(0);
   const [gfcIndex, setGfcIndex] = useState(0);
+  const [dependentes, setDependentes] = useState(0);
   const [checkAlimentacao, setChekAlimentacao] = useState(true);
 
   const [idade, setIdade] = useState(undefined);
@@ -21,7 +35,6 @@ export default function CalcForm({ setData }) {
   const [idadeSerpros, setIdadeSerpros] = useState(undefined);
 
   const [reajuste, setReajuste] = useState("");
-  const [dependentes, setDependentes] = useState(0);
 
   useEffect(() => {
     const result = pgcs.calculate({
@@ -56,241 +69,127 @@ export default function CalcForm({ setData }) {
   ]);
 
   return (
-    <form>
+    <form onSubmit={(e) => e.preventDefault()}>
       <div className="space-y-12">
         <div className="border-b border-gray-900/10 pb-2">
-          <h2 className="text-base font-semibold leading-7 text-gray-900">
+          <h1 className="text-base font-semibold leading-7 text-gray-900">
             SERPRO - Analista PGCS (8h)
-          </h2>
+          </h1>
           <p className="mt-1 text-sm leading-6 text-gray-600">
-            Simulador de salário
+            Simulador de salário. Clique no <strong>?</strong> ao lado de cada
+            campo para ver como ele entra no cálculo.
           </p>
           <p className="mt-1 text-xs text-red-500">
             Os valores calculados aqui não podem ser considerados 100% corretos
-            devido a possíveis erros nos cálculos, arrendodamentos, mudanças nas
+            devido a possíveis erros nos cálculos, arredondamentos, mudanças nas
             fórmulas e nos valores de alíquotas de impostos e gratificações.
-          </p>
-          <p className="text-xs text-red-500">
             Não me responsabilizo por eventuais diferenças entre a simulação e
             os valores reais.
           </p>
-          <p>
-            <a
-              className="text-xs text-blue-500"
-              target="_blank"
-              href="https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/carreiras"
-            >
-              https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/carreiras
-            </a>
-          </p>
-          <p>
-            <a
-              className="text-xs text-blue-500"
-              target="_blank"
-              href="https://www.passerpro.qualirede.com.br/regulamentos/"
-            >
-              https://www.passerpro.qualirede.com.br/regulamentos/
-            </a>
-          </p>
-          <p>
-            <a
-              className="text-xs text-blue-500"
-              target="_blank"
-              href="https://semprecomvoce.serpros.com.br/"
-            >
-              https://semprecomvoce.serpros.com.br/
-            </a>
-          </p>
+          <ul className="mt-2 space-y-1">
+            {FONTES.map((fonte) => (
+              <li key={fonte.url}>
+                <a
+                  className="text-xs text-blue-500 hover:underline"
+                  target="_blank"
+                  rel="noreferrer"
+                  href={fonte.url}
+                >
+                  {fonte.rotulo}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Carreira */}
-        <div className="border-b border-gray-900/10 pb-12">
-          <h2 className="text-base font-semibold leading-7 text-gray-900">
-            Carreira
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-gray-600">
-            Configurações de parâmetros do cálculo
-          </p>
+        <Secao titulo="Carreira" subtitulo="Posição na tabela salarial">
+          <Campo id="nivel" rotulo="Nível">
+            <select
+              id="nivel"
+              className={classeSelect}
+              onChange={(e) => setNivel(Number(e.target.value))}
+              value={nivel}
+            >
+              {pgcs.niveis.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Campo>
 
-          <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="nivel"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                Nível
-              </label>
-              <div className="mt-2">
-                <select
-                  id="nivel"
-                  name="nivel"
-                  autoComplete="nivel-name"
-                  className="block w-24 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
-                  onChange={(event) => setNivel(event.target.value)}
-                  value={nivel}
-                >
-                  {pgcs.niveis.map((value, index) => (
-                    <option className="text-center" key={index}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+          <Campo id="degrau" rotulo="Degrau">
+            <select
+              id="degrau"
+              className={classeSelect}
+              onChange={(e) => setDegrau(e.target.value)}
+              value={degrau}
+            >
+              {pgcs.degraus.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Campo>
 
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="degrau"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                Degrau
-              </label>
-              <div className="mt-2">
-                <select
-                  id="degrau"
-                  name="degrau"
-                  autoComplete="degrau-name"
-                  className="block w-24 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
-                  onChange={(event) => setDegrau(event.target.value)}
-                  value={degrau}
-                >
-                  {pgcs.degraus.map((value, index) => (
-                    <option className="text-center" key={index}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+          <Campo id="classe" rotulo="Gratificação" largura="w-32">
+            <select
+              id="classe"
+              className={classeSelect}
+              onChange={(e) => setClasse(e.target.value)}
+              value={classe}
+            >
+              {pgcs.gratificaoes.map((value) => (
+                <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Campo>
+        </Secao>
 
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="classe"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                Gratificação
-              </label>
-              <div className="mt-2">
-                <select
-                  id="classe"
-                  name="classe"
-                  autoComplete="classe-name"
-                  className="block w-32 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
-                  onChange={(event) => setClasse(event.target.value)}
-                  value={classe}
-                >
-                  {pgcs.gratificaoes.map((value, index) => (
-                    <option className="text-center" key={index}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-          </div>
-        </div>
+        <Secao titulo="Funções e benefícios" subtitulo="Gratificações de função, dependentes e alimentação">
+          <Campo id="gfe" rotulo="GFE">
+            <select
+              id="gfe"
+              className={classeSelect}
+              onChange={(e) => setGfeIndex(Number(e.target.value))}
+              value={gfeIndex}
+            >
+              {pgcs.gfe.map((_, index) => (
+                <option key={index}>{index}</option>
+              ))}
+            </select>
+          </Campo>
 
-        {/* Extras */}
-        <div className="border-b border-gray-900/10 pb-12">
-          <h2 className="text-base font-semibold leading-7 text-gray-900">
-            Extras
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-gray-600">
-            Configurações de parâmetros extras
-          </p>
+          <Campo id="gfc" rotulo="GFC">
+            <select
+              id="gfc"
+              className={classeSelect}
+              onChange={(e) => setGfcIndex(Number(e.target.value))}
+              value={gfcIndex}
+            >
+              {pgcs.gfc.map((_, index) => (
+                <option key={index}>{index}</option>
+              ))}
+            </select>
+          </Campo>
 
-          <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="gfe"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                GFE
-              </label>
-              <div className="mt-2">
-                <select
-                  id="gfe"
-                  name="gfe"
-                  autoComplete="gfe-name"
-                  className="block w-32 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
-                  onChange={(event) => setGfeIndex(event.target.value)}
-                  value={gfeIndex}
-                >
-                  {pgcs.gfe.map((value, index) => (
-                    <option className="text-center" key={index}>
-                      {index}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
+          <Campo id="dependentes" rotulo="Dependentes (IR)">
+            <input
+              id="dependentes"
+              type="number"
+              min={0}
+              className={classeInput}
+              onChange={(e) => setDependentes(Math.max(Number(e.target.value), 0))}
+              value={dependentes}
+            />
+          </Campo>
 
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="gfc"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                GFC
-              </label>
-              <div className="mt-2">
-                <select
-                  id="gfc"
-                  name="gfc"
-                  autoComplete="gfc-name"
-                  className="block w-32 rounded-md border-0 py-1.5 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:max-w-xs sm:text-sm sm:leading-6"
-                  onChange={(event) => setGfcIndex(event.target.value)}
-                  value={gfcIndex}
-                >
-                  {pgcs.gfc.map((value, index) => (
-                    <option className="text-center" key={index}>
-                      {index}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="dependentes"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                Dependentes (IR)
-              </label>
-              <div className="mt-2 w-24">
-                <input
-                  id="dependentes"
-                  name="dependentes"
-                  type="number"
-                  min={0}
-                  className="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                  onChange={(event) =>
-                    setDependentes(Math.max(Number(event.target.value), 0))
-                  }
-                  value={dependentes}
-                />
-              </div>
-            </div>
-
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="alimentacao"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                Alimentação
-              </label>
-              <div className="mt-2 w-24">
-                <input
-                  id="alimentacao"
-                  type="checkbox"
-                  checked={checkAlimentacao}
-                  value={checkAlimentacao}
-                  onChange={(e) => setChekAlimentacao(!checkAlimentacao)}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+          <Campo id="alimentacao" rotulo="Alimentação">
+            <input
+              id="alimentacao"
+              type="checkbox"
+              checked={checkAlimentacao}
+              onChange={() => setChekAlimentacao(!checkAlimentacao)}
+            />
+          </Campo>
+        </Secao>
 
         <PlanoSaudeForm
           idade={idade}
@@ -306,37 +205,18 @@ export default function CalcForm({ setData }) {
           setIdadeSerpros={setIdadeSerpros}
         />
 
-        {/* Simulacao */}
-        <div className="border-b border-gray-900/10 pb-12">
-          <h2 className="text-base font-semibold leading-7 text-gray-900">
-            Simulação
-          </h2>
-          <p className="mt-1 text-sm leading-6 text-gray-600">
-            Configurações de parâmetros de simulação
-          </p>
-
-          <div className="mt-10 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
-            <div className="sm:col-span-1">
-              <label
-                htmlFor="reajuste"
-                className="block text-sm font-medium leading-6 text-gray-900"
-              >
-                Reajuste (%)
-              </label>
-              <div className="mt-2 w-24">
-                <input
-                  id="reajuste"
-                  name="reajuste"
-                  type="number"
-                  min={0}
-                  className="block w-full rounded-md border-0 px-3.5 py-2 text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-indigo-600 sm:text-sm sm:leading-6"
-                  onChange={(event) => setReajuste(Number(event.target.value))}
-                  value={reajuste}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
+        <Secao titulo="Simulação" subtitulo="Parâmetros hipotéticos">
+          <Campo id="reajuste" rotulo="Reajuste (%)">
+            <input
+              id="reajuste"
+              type="number"
+              min={0}
+              className={classeInput}
+              onChange={(e) => setReajuste(Number(e.target.value))}
+              value={reajuste}
+            />
+          </Campo>
+        </Secao>
       </div>
     </form>
   );

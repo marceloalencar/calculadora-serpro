@@ -1,0 +1,88 @@
+// Textos de ajuda exibidos no ícone "?" ao lado de cada campo.
+
+const FONTES = {
+  tabelaSalarial: {
+    rotulo: "Tabela salarial PGCS (Portal da Transparência Serpro)",
+    url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/carreiras",
+  },
+  planoSaude: {
+    rotulo: "Regulamentos PAS/Serpro",
+    url: "https://www.passerpro.qualirede.com.br/regulamentos/",
+  },
+  serpros: {
+    rotulo: "Serpros - Plano PS-II",
+    url: "https://semprecomvoce.serpros.com.br/",
+  },
+  irrf: {
+    rotulo: "Lei nº 15.270/2025 (redução do IR)",
+    url: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
+  },
+};
+
+export const ajuda = {
+  nivel: {
+    texto:
+      "Nível salarial na tabela PGCS do Analista 8h (101 a 122). Define o salário base junto com o degrau.",
+    fonte: FONTES.tabelaSalarial,
+  },
+  degrau: {
+    texto: "Cada nível tem dois degraus, A e B. O degrau B é um pouco maior que o A.",
+    fonte: FONTES.tabelaSalarial,
+  },
+  classe: {
+    texto:
+      "Gratificação por qualificação (GHA no contracheque), calculada como percentual do salário base: Classe I 15%, Classe II 20% e Classe III 25%.",
+    fonte: FONTES.tabelaSalarial,
+  },
+  gfe: {
+    texto:
+      "Gratificação de Função Específica (FUNCAO COMISSIONADA TEC/FCA/GFE no contracheque). Valor fixo conforme o nível da função; 0 = sem função.",
+    fonte: FONTES.tabelaSalarial,
+  },
+  gfc: {
+    texto:
+      "Gratificação de Função Comissionada (funções de gestão). Valor fixo conforme o nível da função; 0 = sem função.",
+    fonte: FONTES.tabelaSalarial,
+  },
+  dependentes: {
+    texto:
+      "Dependentes para o Imposto de Renda. Cada um reduz a base do IR em R$ 189,59. Não altera o INSS.",
+    fonte: FONTES.irrf,
+  },
+  alimentacao: {
+    texto:
+      "Auxílio-alimentação de R$ 1.375,44, pago à parte e sem incidência de IR ou INSS. Há desconto de 8% em folha (TIQUETE ALIMENTACAO-8%).",
+  },
+  planoSaude: {
+    texto:
+      "PAS/Serpro, só o titular: mensalidade da faixa etária menos a participação da empresa (R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
+    fonte: FONTES.planoSaude,
+  },
+  idade: {
+    texto: "Idade do titular, usada para definir a faixa etária da mensalidade.",
+    fonte: FONTES.planoSaude,
+  },
+  odontologico: {
+    texto: "Plano odontológico PAS: valor fixo de R$ 5,33 por mês.",
+    fonte: FONTES.planoSaude,
+  },
+  serpros: {
+    texto:
+      "Previdência complementar Serpros PS-II. Contribuição básica de 1% do salário de contribuição (salário + gratificação + GFE + GFC) e variável escolhida pelo participante, de 0% a 15%, sobre o que exceder 8 VRS (R$ 4.573,60). As duas reduzem a base do IR.",
+    fonte: FONTES.serpros,
+  },
+  percentualSerpros: {
+    texto:
+      "Percentual da contribuição variável (0% a 15%), aplicado sobre o salário de contribuição menos 8 VRS (8 × R$ 571,70).",
+    fonte: FONTES.serpros,
+  },
+  idadeSerpros: {
+    texto:
+      "Idade na adesão ao plano, usada na contribuição de risco. Essa contribuição está suspensa pela Serpros, então hoje a idade não altera o valor.",
+    fonte: FONTES.serpros,
+  },
+  reajuste: {
+    texto:
+      "Reajuste hipotético aplicado ao salário base, GFE, GFC e auxílio-alimentação. A gratificação acompanha o salário.",
+  },
+};
