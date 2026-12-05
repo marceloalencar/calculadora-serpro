@@ -36,6 +36,14 @@ export default function Remuneracao({ remuneracao }) {
           colorClass="text-emerald-600"
         />
 
+        {remuneracao.retroativo !== "0,00" && (
+          <CardItem
+            title="Retroativo:"
+            value={`R$ ${remuneracao.retroativo}`}
+            colorClass="text-emerald-600"
+          />
+        )}
+
         {remuneracao.horasExtras !== "0,00" && (
           <CardItem
             title="Horas extras:"

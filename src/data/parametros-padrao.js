@@ -21,4 +21,5 @@ export const parametrosPadrao = {
   minutosHoraExtra50: "",
   minutosHoraExtra100: "",
   reajuste: "",
+  retroativoMeses: "",
 };

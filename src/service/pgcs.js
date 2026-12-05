@@ -45,13 +45,13 @@ export class PGCS {
     minutosHoraExtra50 = 0,
     minutosHoraExtra100 = 0,
     periodo,
+    retroativoMeses = 0,
+    // Uso interno: força outra tabela de carreira (cálculo do retroativo)
+    _carreira,
   }) {
-    const {
-      periodo: dadosPeriodo,
-      carreira,
-      tributos: tabela,
-      vrs,
-    } = dadosDoPeriodo(periodo);
+    const dadosDoMes = dadosDoPeriodo(periodo);
+    const { periodo: dadosPeriodo, tributos: tabela, vrs } = dadosDoMes;
+    const carreira = _carreira ?? dadosDoMes.carreira;
 
     let base = this.calculadora.calcularBase(carreira.tabelaSalarial, nivel, degrau);
     let gfe = carreira.gfe[gfeIndex] ?? 0;
@@ -161,16 +161,39 @@ export class PGCS {
     //OUTROS (consignado etc.)
     const descontoOutros = arredondar(Math.max(Number(outrosDescontos) || 0, 0));
 
+    //RETROATIVO (reajuste pago com atraso)
+    const retroativo = this._calcularRetroativo({
+      meses: Math.max(Math.floor(Number(retroativoMeses) || 0), 0),
+      dadosDoMes,
+      parametros: {
+        nivel,
+        classe,
+        degrau,
+        gfeIndex,
+        gfcIndex,
+        reajuste,
+        percentualSerpros,
+        idadeSerpros,
+        checkAlimentacao,
+        checkSindicato,
+        percentualSindicato,
+        periodo,
+      },
+    });
+    const brutoComRetroativo = arredondar(totalBruto + retroativo.proventos);
+
     //TRIBUTOS
-    const fgts = calcularFGTS(totalBruto, tabela);
+    // INSS do mês sobre a remuneração do mês; o do retroativo é a diferença
+    // de cada competência. O IR incide sobre tudo no mês do pagamento.
+    const fgts = calcularFGTS(brutoComRetroativo, tabela);
     const dadosInss = calcularINSS(totalBruto, tabela);
-    const inss = dadosInss.valor;
+    const inss = arredondar(dadosInss.valor + retroativo.inss);
     const dadosIrrf = calcularIRRF(
       {
-        rendimentos: totalBruto,
+        rendimentos: brutoComRetroativo,
         inss,
         dependentes: Number(dependentes) || 0,
-        previdenciaComplementar: descontoSerpros,
+        previdenciaComplementar: descontoSerpros + retroativo.serpros,
       },
       tabela
     );
@@ -184,10 +207,12 @@ export class PGCS {
       descontoOdontologico +
       descontoSerpros +
       descontoSindicato +
-      descontoOutros
+      descontoOutros +
+      retroativo.serpros +
+      retroativo.descontosSemTributos
     );
 
-    const liquido = arredondar(totalBruto - totalDeducoes);
+    const liquido = arredondar(brutoComRetroativo - totalDeducoes);
     const gratificacaoPerc = this.calculadora.p_gratificacao[classe];
     const f = formatarNumero;
 
@@ -206,6 +231,7 @@ export class PGCS {
           valor: he.valor,
           regra: `${formatarMinutos(he.minutos)} × R$ ${f(he.valorHoraExtra)} (hora R$ ${f(he.valorHoraNormal)} + ${he.percentual}%)`,
         })),
+        ...retroativo.linhas.filter((l) => l.tipo === "provento"),
       ].filter((item) => item.valor > 0),
 
       descontos: [
@@ -268,6 +294,7 @@ export class PGCS {
           valor: descontoOutros,
           regra: "Consignados e outros (informado)",
         },
+        ...retroativo.linhas.filter((l) => l.tipo === "desconto"),
       ].filter(Boolean),
 
       informacoes: [
@@ -296,6 +323,15 @@ export class PGCS {
         { rotulo: "Tabela salarial", valor: carreira.descricao },
         { rotulo: "Tabelas de INSS e IR", valor: tabela.descricao },
         { rotulo: "VRS (Serpros)", valor: `R$ ${f(vrs)}` },
+        ...(retroativo.meses > 0
+          ? [
+              { rotulo: "Retroativo", valor: retroativo.descricao },
+              {
+                rotulo: "Auxílio-alimentação retroativo (crédito à parte)",
+                valor: `R$ ${f(retroativo.alimentacao)}`,
+              },
+            ]
+          : []),
         ...(dadosPlano
           ? [
               {
@@ -317,8 +353,9 @@ export class PGCS {
         gfeIndex: gfeIndex,
         gfc: f(gfc),
         gfcIndex: gfcIndex,
-        resumo: f(totalBruto),
+        resumo: f(brutoComRetroativo),
         horasExtras: f(totalHorasExtras),
+        retroativo: f(retroativo.proventos),
       },
 
       deducoes: {
@@ -351,8 +388,9 @@ export class PGCS {
       periodo: dadosPeriodo,
 
       valores: {
-        bruto: totalBruto,
+        bruto: brutoComRetroativo,
         horasExtras: totalHorasExtras,
+        retroativo: retroativo.proventos,
         descontos: totalDeducoes,
         liquido,
         alimentacao,
@@ -360,6 +398,107 @@ export class PGCS {
         fgts,
       },
       detalhamento,
+      // Valores mensais por verba, usados no cálculo do retroativo
+      mensal: {
+        base,
+        gratificao,
+        gfe,
+        gfc,
+        inss: dadosInss.valor,
+        serprosBasica: dadosSerpros?.contribuicaoBasica ?? 0,
+        serprosVariavel: dadosSerpros?.contribuicaoVariavel ?? 0,
+        sindicato: descontoSindicato,
+        deducaoAlimentacao,
+        alimentacao,
+      },
+    };
+  }
+
+  /**
+   * Retroativo de reajuste pago com atraso: para cada verba, a diferença
+   * mensal entre o valor novo e o que estava na folha, vezes os meses.
+   *
+   * - Histórico: no período em que um reajuste atrasado foi implantado
+   *   (10/2025), compara a tabela nova com a anterior. Confere com o
+   *   contracheque de 10/2025 (5 meses, 101-A, GFE 12).
+   * - Hipotético: com "Reajuste (%)" preenchido, compara o mês com e sem o
+   *   reajuste. Os meses são uma estimativa: não se sabe quando o próximo
+   *   acordo será assinado.
+   */
+  _calcularRetroativo({ meses, dadosDoMes, parametros }) {
+    const vazio = {
+      meses: 0,
+      linhas: [],
+      proventos: 0,
+      inss: 0,
+      serpros: 0,
+      descontosSemTributos: 0,
+      alimentacao: 0,
+    };
+    if (!meses) return vazio;
+
+    const historico = dadosDoMes.periodo.retroativo;
+    const reajuste = Number(parametros.reajuste) || 0;
+    let paramsAntigo;
+    let descricao;
+    if (historico && dadosDoMes.carreiraAnterior) {
+      paramsAntigo = { ...parametros, _carreira: dadosDoMes.carreiraAnterior };
+      descricao = `${historico.descricao}: ${meses} meses`;
+    } else if (reajuste > 0) {
+      paramsAntigo = { ...parametros, reajuste: 0 };
+      descricao = `Reajuste hipotético de ${reajuste.toLocaleString("pt-BR")}%: ${meses} meses (estimativa)`;
+    } else {
+      return vazio;
+    }
+
+    const novo = this.calculate(parametros).mensal;
+    const antigo = this.calculate(paramsAntigo).mensal;
+    const f = formatarNumero;
+
+    const verbas = [
+      ["provento", "salário", "base"],
+      ["provento", "gratificação (GHA)", "gratificao"],
+      ["provento", "GFE", "gfe"],
+      ["provento", "GFC", "gfc"],
+      ["desconto", "INSS", "inss"],
+      ["desconto", "Serpros básica", "serprosBasica"],
+      ["desconto", "Serpros variável", "serprosVariavel"],
+      ["desconto", "sindicato", "sindicato"],
+      ["desconto", "tíquete 8%", "deducaoAlimentacao"],
+    ];
+
+    const linhas = verbas
+      .map(([tipo, nome, chave]) => {
+        const diferenca = arredondar(novo[chave] - antigo[chave]);
+        return {
+          tipo,
+          chave,
+          rotulo: `Retroativo - ${nome}`,
+          valor: arredondar(diferenca * meses),
+          regra: `${meses} × R$ ${f(diferenca)} (R$ ${f(novo[chave])} − R$ ${f(antigo[chave])})`,
+        };
+      })
+      .filter((l) => l.valor > 0);
+
+    const soma = (filtro) =>
+      arredondar(linhas.filter(filtro).reduce((t, l) => t + l.valor, 0));
+
+    return {
+      meses,
+      descricao,
+      linhas,
+      proventos: soma((l) => l.tipo === "provento"),
+      inss: soma((l) => l.chave === "inss"),
+      serpros: soma((l) => l.chave.startsWith("serpros")),
+      descontosSemTributos: soma(
+        (l) =>
+          l.tipo === "desconto" &&
+          l.chave !== "inss" &&
+          !l.chave.startsWith("serpros")
+      ),
+      alimentacao: arredondar(
+        arredondar(novo.alimentacao - antigo.alimentacao) * meses
+      ),
     };
   }
 

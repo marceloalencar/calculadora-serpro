@@ -39,6 +39,15 @@ export const periodos = [
       "Retroativo de 5 meses (05 a 09/2025) pago em 10/2025: diferenças de salário, GHA, GFE e GFC, com acertos de Serpros, sindicato e tíquete",
       "Auxílio-alimentação: R$ 1.230,72 → R$ 1.308,50",
     ],
+    // Reajuste pago com atraso em 2025: diferença entre as tabelas novas e as
+    // que estavam na folha, multiplicada pelos meses em atraso. Os 5 meses
+    // são o que aconteceu em 2025, não uma regra: o atraso depende de quando
+    // cada acordo é assinado.
+    retroativo: {
+      meses: 5,
+      tabelaAnterior: "2025-09",
+      descricao: "Reajuste de 6,32% (ACT 2025/2027) de 05 a 09/2025",
+    },
   },
   {
     inicio: "2025-09",
@@ -70,6 +79,9 @@ export function dadosDoPeriodo(inicio = periodoMaisRecente) {
   return {
     periodo,
     carreira: porVigencia(tabelasCarreira, periodo.inicio),
+    carreiraAnterior: periodo.retroativo
+      ? porVigencia(tabelasCarreira, periodo.retroativo.tabelaAnterior)
+      : null,
     tributos: tabelaVigente(periodo.inicio),
     vrs: vrsVigente(periodo.inicio),
     plano: tabelasPlano(periodo.inicio),

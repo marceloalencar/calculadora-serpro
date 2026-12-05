@@ -31,7 +31,9 @@ export default function CalcForm({ parametros, atualizar }) {
     minutosHoraExtra100,
     reajuste,
     periodo,
+    retroativoMeses,
   } = parametros;
+  const retroativo = pgcs.periodos.find((p) => p.inicio === periodo)?.retroativo;
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="mt-8">
@@ -217,7 +219,7 @@ export default function CalcForm({ parametros, atualizar }) {
           </Campo>
         </Secao>
 
-        <Secao titulo="Simulação" subtitulo="Parâmetros hipotéticos">
+        <Secao titulo="Reajuste e retroativo" subtitulo="Reajuste hipotético e diferenças pagas com atraso">
           <Campo id="reajuste" rotulo="Reajuste (%)">
             <input
               id="reajuste"
@@ -228,6 +230,27 @@ export default function CalcForm({ parametros, atualizar }) {
               value={reajuste}
             />
           </Campo>
+
+          {(retroativo || Number(reajuste) > 0) && (
+            <Campo id="retroativoMeses" rotulo="Meses de retroativo" largura="w-64">
+              <input
+                id="retroativoMeses"
+                type="number"
+                min={0}
+                max={24}
+                step={1}
+                placeholder="0"
+                className={classeInput}
+                onChange={(e) => atualizar({ retroativoMeses: e.target.value })}
+                value={retroativoMeses}
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                {retroativo
+                  ? `Neste período: ${retroativo.descricao}. Em 2025 foram ${retroativo.meses} meses.`
+                  : "Estimativa: o atraso depende de quando o acordo for assinado."}
+              </p>
+            </Campo>
+          )}
         </Secao>
       </div>
     </form>

@@ -110,8 +110,12 @@ export const ajuda = {
     texto:
       "Minutos de hora extra com adicional de 100% (hora × 2). Mesma base e incidências da hora extra de 50%.",
   },
+  retroativoMeses: {
+    texto:
+      "Quando o acordo coletivo é assinado depois da data-base (maio), a folha continua com a tabela antiga e a diferença é paga depois, de uma vez. Cada verba do retroativo é a diferença mensal entre o valor novo e o antigo vezes os meses em atraso; Serpros, sindicato e tíquete são acertados do mesmo jeito. O IR incide sobre tudo no mês do pagamento. Não há prazo fixo: o atraso depende de quando o acordo é assinado (em 2025 foram 5 meses). Meses com férias têm parte do retroativo tributada à parte, o que o simulador não separa.",
+  },
   reajuste: {
     texto:
-      "Reajuste hipotético aplicado ao salário base, GFE, GFC e auxílio-alimentação. A gratificação acompanha o salário.",
+      "Reajuste hipotético aplicado ao salário base, GFE, GFC e auxílio-alimentação. A gratificação acompanha o salário. Se o acordo atrasar, informe em \"Meses de retroativo\" quantos meses você estima que serão pagos depois.",
   },
 };

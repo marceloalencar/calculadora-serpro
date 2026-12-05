@@ -284,3 +284,113 @@ describe("contracheque de 09/2025 (folha ainda com as tabelas de maio/2024)", ()
     expect(ir.valor).toBe(1127.17);
   });
 });
+
+describe("contracheque de 10/2025: retroativo de 5 meses do reajuste de 6,32%", () => {
+  const parametros = {
+    periodo: "2025-10",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    idade: 29,
+    idadesDependentesPlano: [27],
+    pessoasOdontologico: 2,
+    percentualSerpros: 5,
+    idadeSerpros: 27,
+    checkSindicato: true,
+  };
+  const sem = calcular(parametros);
+  const r = calcular({ ...parametros, retroativoMeses: 5 });
+  const linha = (rotulo) =>
+    [...r.detalhamento.proventos, ...r.detalhamento.descontos].find(
+      (l) => l.rotulo === rotulo
+    )?.valor;
+
+  it.each([
+    // RET.REAJUSTE/SAL 2.247,71 + RET.REAJUSTE/SAL.FE 2.198,71→463,19
+    ["Retroativo - salário", 2710.9],
+    ["Retroativo - gratificação (GHA)", 406.6],
+    ["Retroativo - GFE", 356.4],
+    ["Retroativo - Serpros básica", 34.7],
+    ["Retroativo - Serpros variável", 173.7],
+    ["Retroativo - sindicato", 40.7],
+    ["Retroativo - tíquete 8%", 31.1],
+  ])("%s = %f", (rotulo, valor) => {
+    expect(linha(rotulo)).toBe(valor);
+  });
+
+  it("não há retroativo de INSS (já no teto)", () => {
+    expect(linha("Retroativo - INSS")).toBeUndefined();
+  });
+
+  it("o salário do mês continua o mesmo", () => {
+    expect(r.deducoes.planoSaude).toBe("570,11");
+    expect(linha("Salário base")).toBe(9121.02);
+    expect(r.valores.retroativo).toBe(3473.9);
+    expect(r.valores.bruto).toBe(11688.35 + 3473.9);
+  });
+
+  it("IR do mês inclui o retroativo (2.682,05 sem a parte das férias)", () => {
+    // No contracheque, a parte do retroativo referente às férias (463,19)
+    // foi tributada à parte; o restante entrou no IR do mês.
+    const ir = calcularIRRF(
+      {
+        rendimentos: 11688.35 + 2247.71 + 406.6 + 356.4,
+        inss: 951.62,
+        previdenciaComplementar: 116.88 + 364.77 + 34.7 + 173.7,
+      },
+      dadosDoPeriodo("2025-10").tributos
+    );
+    expect(ir.valor).toBe(2682.05);
+    // No simulador (sem férias), todo o retroativo entra no IR do mês
+    const irSimulador = Number(r.deducoes.irpf.replace(".", "").replace(",", "."));
+    const irSem = Number(sem.deducoes.irpf.replace(".", "").replace(",", "."));
+    expect(irSimulador - irSem).toBeCloseTo((3473.9 - 208.4) * 0.275, 1);
+  });
+
+  it("sem retroativo nos períodos que não têm reajuste atrasado", () => {
+    const outro = calcular({ ...parametros, periodo: "2026-05", retroativoMeses: 5 });
+    expect(outro.valores.retroativo).toBe(0);
+  });
+});
+
+describe("retroativo hipotético (reajuste futuro)", () => {
+  const parametros = {
+    periodo: "2026-05",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    percentualSerpros: 5,
+    idadeSerpros: 27,
+    checkSindicato: true,
+  };
+  const linha = (r, rotulo) =>
+    [...r.detalhamento.proventos, ...r.detalhamento.descontos].find(
+      (l) => l.rotulo === rotulo
+    )?.valor;
+
+  it("diferença com e sem o reajuste, vezes os meses informados", () => {
+    const r = calcular({ ...parametros, reajuste: 5, retroativoMeses: 3 });
+    // 9.587,10 × 1,05 = 10.066,46 → diferença 479,36
+    expect(linha(r, "Retroativo - salário")).toBe(3 * 479.36);
+    expect(r.detalhamento.informacoes.find((i) => i.rotulo === "Retroativo").valor).toContain(
+      "estimativa"
+    );
+  });
+
+  it("os meses não têm valor padrão: sem meses, sem retroativo", () => {
+    const r = calcular({ ...parametros, reajuste: 5 });
+    expect(r.valores.retroativo).toBe(0);
+  });
+
+  it("sem reajuste não há retroativo hipotético", () => {
+    const r = calcular({ ...parametros, retroativoMeses: 3 });
+    expect(r.valores.retroativo).toBe(0);
+  });
+
+  it.each([1, 2, 7])("proporcional aos meses (%i)", (meses) => {
+    const r = calcular({ ...parametros, reajuste: 5, retroativoMeses: meses });
+    expect(linha(r, "Retroativo - salário")).toBeCloseTo(meses * 479.36, 2);
+  });
+});
