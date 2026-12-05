@@ -5,6 +5,7 @@ import * as dados from "@/data/pgcs";
 import { calcularFGTS, calcularINSS, calcularIRRF } from "./tributos";
 import { tabelaVigente } from "@/data/tributos";
 import { formatarNumero, formatarPercentual } from "@/util/formato";
+import { calcularHoraExtra, formatarMinutos } from "./hora-extra";
 
 const arredondar = (valor) => Math.round(valor * 100) / 100;
 
@@ -38,6 +39,8 @@ export class PGCS {
     checkSindicato = false,
     percentualSindicato = dados.sindicato.percentual,
     outrosDescontos = 0,
+    minutosHoraExtra50 = 0,
+    minutosHoraExtra100 = 0,
   }) {
     let base = this.calculadora.calcularBase(nivel, degrau);
     let gfe = this.gfe[gfeIndex];
@@ -89,7 +92,29 @@ export class PGCS {
       );
     }
 
-    const totalBruto = arredondar(base + gratificao + gfe + gfc);
+    // Remuneração fixa: base do Serpros e do valor da hora extra
+    const remuneracaoFixa = arredondar(base + gratificao + gfe + gfc);
+
+    //HORAS EXTRAS
+    const minutosPorAdicional = {
+      minutosHoraExtra50,
+      minutosHoraExtra100,
+    };
+    const horasExtras = dados.horaExtra.adicionais
+      .map(({ chave, percentual }) =>
+        calcularHoraExtra({
+          remuneracao: remuneracaoFixa,
+          minutos: minutosPorAdicional[chave],
+          percentual,
+        })
+      )
+      .filter((he) => he.valor > 0);
+    const totalHorasExtras = arredondar(
+      horasExtras.reduce((t, he) => t + he.valor, 0)
+    );
+
+    // Bruto tributável (INSS, IR e FGTS incidem também sobre horas extras)
+    const totalBruto = arredondar(remuneracaoFixa + totalHorasExtras);
 
     //SERPROS
     if (idadeSerpros) {
@@ -97,7 +122,7 @@ export class PGCS {
       const calculo = this.serpros.calculate({
         idadeSerpros,
         percentualSerpros,
-        salarioContribuicao: totalBruto,
+        salarioContribuicao: remuneracaoFixa,
       });
       dadosSerpros = {
         contribuicaoBasica: arredondar(calculo.contribuicaoBasica),
@@ -161,6 +186,11 @@ export class PGCS {
         },
         { rotulo: "GFE", valor: gfe, regra: `Função nível ${gfeIndex}` },
         { rotulo: "GFC", valor: gfc, regra: `Função nível ${gfcIndex}` },
+        ...horasExtras.map((he) => ({
+          rotulo: `Hora extra ${he.percentual}%`,
+          valor: he.valor,
+          regra: `${formatarMinutos(he.minutos)} × R$ ${f(he.valorHoraExtra)} (hora R$ ${f(he.valorHoraNormal)} + ${he.percentual}%)`,
+        })),
       ].filter((item) => item.valor > 0),
 
       descontos: [
@@ -181,7 +211,7 @@ export class PGCS {
         dadosSerpros && {
           rotulo: "Serpros - contribuição básica",
           valor: dadosSerpros.contribuicaoBasica,
-          regra: `1% de R$ ${f(totalBruto)}`,
+          regra: `1% de R$ ${f(remuneracaoFixa)} (sem horas extras)`,
         },
         dadosSerpros && {
           rotulo: "Serpros - contribuição variável",
@@ -258,6 +288,7 @@ export class PGCS {
         gfc: f(gfc),
         gfcIndex: gfcIndex,
         resumo: f(totalBruto),
+        horasExtras: f(totalHorasExtras),
       },
 
       deducoes: {
@@ -290,6 +321,7 @@ export class PGCS {
 
       valores: {
         bruto: totalBruto,
+        horasExtras: totalHorasExtras,
         descontos: totalDeducoes,
         liquido,
         alimentacao,

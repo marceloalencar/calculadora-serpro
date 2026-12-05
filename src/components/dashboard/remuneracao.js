@@ -35,6 +35,14 @@ export default function Remuneracao({ remuneracao }) {
           value={`R$ ${remuneracao.gfc}`}
           colorClass="text-emerald-600"
         />
+
+        {remuneracao.horasExtras !== "0,00" && (
+          <CardItem
+            title="Horas extras:"
+            value={`R$ ${remuneracao.horasExtras}`}
+            colorClass="text-emerald-600"
+          />
+        )}
       </dl>
     </div>
   </div>

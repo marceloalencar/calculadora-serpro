@@ -89,6 +89,14 @@ export const ajuda = {
       "Idade na adesão ao plano, usada na contribuição de risco. Essa contribuição está suspensa pela Serpros, então hoje a idade não altera o valor.",
     fonte: FONTES.serpros,
   },
+  minutosHoraExtra50: {
+    texto:
+      "Minutos de hora extra com adicional de 50%. Valor da hora = (salário + GHA + GFE + GFC) ÷ 200; com o adicional, × 1,5. Incide INSS, IR e FGTS; não entra na base do Serpros nem do sindicato. A hora extra é paga no mês seguinte, com a remuneração do mês em que foi feita. Ex.: 483 min = 8h03.",
+  },
+  minutosHoraExtra100: {
+    texto:
+      "Minutos de hora extra com adicional de 100% (hora × 2). Mesma base e incidências da hora extra de 50%.",
+  },
   reajuste: {
     texto:
       "Reajuste hipotético aplicado ao salário base, GFE, GFC e auxílio-alimentação. A gratificação acompanha o salário.",

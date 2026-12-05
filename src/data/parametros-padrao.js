@@ -14,5 +14,7 @@ export const parametrosPadrao = {
   pessoasOdontologico: 0,
   percentualSerpros: undefined,
   idadeSerpros: undefined,
+  minutosHoraExtra50: "",
+  minutosHoraExtra100: "",
   reajuste: "",
 };

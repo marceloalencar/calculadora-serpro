@@ -2,6 +2,7 @@
 
 import { PGCS } from "@/service/pgcs";
 import Campo, { Secao, classeInput, classeSelect } from "./campo";
+import { formatarMinutos } from "@/service/hora-extra";
 import PlanoSaudeForm from "./plano-saude-form";
 import SerprosForm from "./serpros-form";
 
@@ -25,6 +26,8 @@ export default function CalcForm({ parametros, atualizar }) {
     pessoasOdontologico,
     percentualSerpros,
     idadeSerpros,
+    minutosHoraExtra50,
+    minutosHoraExtra100,
     reajuste,
   } = parametros;
 
@@ -131,6 +134,29 @@ export default function CalcForm({ parametros, atualizar }) {
           idadeSerpros={idadeSerpros}
           atualizar={atualizar}
         />
+
+        <Secao titulo="Horas extras" subtitulo="Informe a quantidade em minutos">
+          {[
+            { id: "minutosHoraExtra50", rotulo: "50% (minutos)", valor: minutosHoraExtra50 },
+            { id: "minutosHoraExtra100", rotulo: "100% (minutos)", valor: minutosHoraExtra100 },
+          ].map(({ id, rotulo, valor }) => (
+            <Campo key={id} id={id} rotulo={rotulo}>
+              <input
+                id={id}
+                type="number"
+                min={0}
+                step={1}
+                placeholder="0"
+                className={classeInput}
+                onChange={(e) => atualizar({ [id]: e.target.value })}
+                value={valor}
+              />
+              {Number(valor) > 0 && (
+                <p className="mt-1 text-xs text-gray-500">= {formatarMinutos(valor)}</p>
+              )}
+            </Campo>
+          ))}
+        </Secao>
 
         <Secao titulo="Outros descontos" subtitulo="Sindicato, consignados e demais descontos em folha">
           <Campo id="sindicato" rotulo="Sindicato">

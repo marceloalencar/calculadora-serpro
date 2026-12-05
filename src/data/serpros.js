@@ -1,7 +1,9 @@
 // Serpros - Plano PS-II
 // https://semprecomvoce.serpros.com.br/
 
-// Valor de Referência Serpros
+// Valor de Referência Serpros (VRS), reajustado todo mês de maio pelo INPC.
+// Histórico: 05/2024 R$ 521,39 | 05/2025 R$ 549,13 | 05/2026 R$ 571,70
+// https://serpros.com.br/2026/05/22/o-valor-de-referencia-do-ps-ii-e-reajustado-para-r57170/
 export const vrs = 571.7;
 
 // Contribuição básica: percentual sobre o salário de contribuição

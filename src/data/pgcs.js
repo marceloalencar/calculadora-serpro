@@ -63,3 +63,13 @@ export const alimentacao = {
 export const sindicato = {
   percentual: 1.5,
 };
+
+// Horas extras: valor da hora = (salário + GHA + GFE + GFC) / divisor.
+// Conferido com contracheque 04/2026 (101-A): 483 min a 50% = R$ 705,68.
+export const horaExtra = {
+  divisor: 200,
+  adicionais: [
+    { chave: "minutosHoraExtra50", percentual: 50 },
+    { chave: "minutosHoraExtra100", percentual: 100 },
+  ],
+};
