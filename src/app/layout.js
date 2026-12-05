@@ -6,13 +6,13 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata = {
-  title: 'SERPRO Calculator',
-  description: 'Estimates SERPRO Salary',
+  title: 'Simulador de salário SERPRO',
+  description: 'Simulador de salário da carreira PGCS do SERPRO',
 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <body className={inter.className}>{children}</body>
       <GoogleAnalytics gaId="G-DVDJMP7TFP"/>
       

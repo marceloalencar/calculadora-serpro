@@ -18,7 +18,7 @@ export default function Deducoes({ deducoes }) {
           />
 
           <CardItem
-            title="Alimentacao:"
+            title="Alimentação (8%):"
             value={`R$ ${deducoes.deducaoAlimentacao}`}
             colorClass="text-red-600"
           />
@@ -30,7 +30,7 @@ export default function Deducoes({ deducoes }) {
           />
 
           <CardItem
-            title="Plano Saude:"
+            title="Plano de Saúde:"
             value={`R$ ${deducoes.planoSaude}`}
             colorClass="text-red-600"
           />

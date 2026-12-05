@@ -13,7 +13,7 @@ export default function Remuneracao({ remuneracao }) {
       <dl className="divide-y divide-gray-100">
 
         <CardItem
-          title="Vencimento Base:"
+          title="Salário base:"
           value={`R$ ${remuneracao.base}`}
           colorClass="text-emerald-600"
         />
@@ -25,13 +25,13 @@ export default function Remuneracao({ remuneracao }) {
         />
 
         <CardItem
-          title={`GFE (${remuneracao.gfeIndex}): `}
+          title={`GFE (${remuneracao.gfeIndex}):`}
           value={`R$ ${remuneracao.gfe}`}
           colorClass="text-emerald-600"
         />
 
         <CardItem
-          title={`GFC: (${remuneracao.gfcIndex})`}
+          title={`GFC (${remuneracao.gfcIndex}):`}
           value={`R$ ${remuneracao.gfc}`}
           colorClass="text-emerald-600"
         />
