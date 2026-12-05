@@ -1,18 +1,10 @@
-import { useState } from "react";
 import Campo, { Secao, classeInput } from "./campo";
 
-export default function PlanoSaudeForm({
-  idade,
-  setIdade,
-  checkOdontologico,
-  setCheckOdontologico,
-}) {
-  const [checkPlano, setCheckPlano] = useState(false);
+const IDADE_PADRAO = 36;
 
-  function togglePlano() {
-    setIdade(checkPlano ? undefined : 36);
-    setCheckPlano(!checkPlano);
-  }
+export default function PlanoSaudeForm({ idade, checkOdontologico, atualizar }) {
+  // O plano está ativo quando há uma idade informada
+  const checkPlano = idade !== undefined;
 
   return (
     <Secao titulo="Plano de saúde" subtitulo="PAS/Serpro: plano de saúde e odontológico do titular">
@@ -21,7 +13,9 @@ export default function PlanoSaudeForm({
           id="plano_saude"
           type="checkbox"
           checked={checkPlano}
-          onChange={togglePlano}
+          onChange={() =>
+            atualizar({ idade: checkPlano ? undefined : IDADE_PADRAO })
+          }
         />
       </Campo>
 
@@ -32,7 +26,7 @@ export default function PlanoSaudeForm({
             type="number"
             min={0}
             className={classeInput}
-            onChange={(e) => setIdade(e.target.value)}
+            onChange={(e) => atualizar({ idade: e.target.value })}
             value={idade}
           />
         </Campo>
@@ -43,7 +37,7 @@ export default function PlanoSaudeForm({
           id="plano_odontologico"
           type="checkbox"
           checked={checkOdontologico}
-          onChange={() => setCheckOdontologico(!checkOdontologico)}
+          onChange={() => atualizar({ checkOdontologico: !checkOdontologico })}
         />
       </Campo>
     </Secao>

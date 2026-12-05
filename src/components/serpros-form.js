@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { percentualVariavelMaximo } from "@/data/serpros";
 import Campo, { Secao, classeInput, classeSelect } from "./campo";
 
@@ -6,24 +5,21 @@ const PERCENTUAIS = Array.from(
   { length: percentualVariavelMaximo + 1 },
   (_, i) => i
 );
+const IDADE_ADESAO_PADRAO = 27;
 
-export default function SerprosForm({
-  percentualSerpros,
-  setPercentualSerpros,
-  idadeSerpros,
-  setIdadeSerpros,
-}) {
-  const [checkSerpros, setCheckSerpros] = useState(false);
+export default function SerprosForm({ percentualSerpros, idadeSerpros, atualizar }) {
+  // O Serpros está ativo quando há idade de adesão informada
+  const checkSerpros = idadeSerpros !== undefined;
 
   function toggle() {
-    if (checkSerpros) {
-      setPercentualSerpros(undefined);
-      setIdadeSerpros(undefined);
-    } else {
-      setPercentualSerpros(percentualVariavelMaximo);
-      setIdadeSerpros(27);
-    }
-    setCheckSerpros(!checkSerpros);
+    atualizar(
+      checkSerpros
+        ? { percentualSerpros: undefined, idadeSerpros: undefined }
+        : {
+            percentualSerpros: percentualVariavelMaximo,
+            idadeSerpros: IDADE_ADESAO_PADRAO,
+          }
+    );
   }
 
   return (
@@ -42,7 +38,9 @@ export default function SerprosForm({
           <select
             id="percentualSerpros"
             className={classeSelect}
-            onChange={(e) => setPercentualSerpros(Number(e.target.value))}
+            onChange={(e) =>
+              atualizar({ percentualSerpros: Number(e.target.value) })
+            }
             value={percentualSerpros}
           >
             {PERCENTUAIS.map((p) => (
@@ -62,7 +60,7 @@ export default function SerprosForm({
             min={18}
             max={65}
             className={classeInput}
-            onChange={(e) => setIdadeSerpros(Number(e.target.value))}
+            onChange={(e) => atualizar({ idadeSerpros: Number(e.target.value) })}
             value={idadeSerpros}
           />
         </Campo>
