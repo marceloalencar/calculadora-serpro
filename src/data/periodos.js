@@ -8,8 +8,16 @@ import { porVigencia } from "./vigencia";
 // ("AAAA-MM") em que alguma tabela mudou. O primeiro é o mais recente.
 export const periodos = [
   {
+    inicio: "2026-12",
+    rotulo: "A partir de 12/2026",
+    mudancas: [
+      "Plano de saúde: mensalidades +10,13% (comunicado do PAS). Valores estimados até a publicação da tabela oficial",
+      "Participação do Serpro mantida em R$ 590,15 por pessoa (níveis 101 a 104): o comunicado não fala em mudança",
+    ],
+  },
+  {
     inicio: "2026-05",
-    rotulo: "A partir de 05/2026",
+    rotulo: "05/2026 a 11/2026",
     mudancas: [
       "Reajuste de 5,11% na tabela salarial, GFE e GFC (2º ano do ACT 2025/2027)",
       "Auxílio-alimentação: R$ 1.308,50 → R$ 1.375,44",

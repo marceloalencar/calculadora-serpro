@@ -4,7 +4,7 @@ import { calcularIRRF } from "@/service/tributos";
 
 // Contracheques reais (valores anonimizados) de Analista 102-A, Classe I,
 // GFE 12, Serpros PS-II com 5% de contribuição variável, plano de saúde na
-// faixa de 29 a 33 anos, odontológico e sem dependentes no IR.
+// faixa de 29 a 33 anos, odontológico e sem dependentes no IR (08/2026).
 const pgcs = new PGCS();
 
 const mesNormal = () =>
@@ -20,6 +20,7 @@ const mesNormal = () =>
     checkAlimentacao: true,
     pessoasOdontologico: 1,
     dependentes: 0,
+    periodo: "2026-05",
   });
 
 describe("contracheque de mês sem férias", () => {

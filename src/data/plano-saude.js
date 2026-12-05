@@ -24,6 +24,19 @@ export const faixasEtarias = [
 // Mensalidades por faixa etária (mesma ordem de faixasEtarias)
 export const tabelasMensalidade = [
   {
+    vigencia: "2026-12",
+    descricao: "Mensalidades de dezembro/2026 (estimadas)",
+    // Tabela ainda não publicada. Comunicado do PAS "Reajuste anual nas
+    // mensalidades": reajuste de 10,13% a partir de 01/12/2026 no plano
+    // tradicional. Valores estimados: dezembro/2025 × 1,1013, arredondados
+    // ao centavo; podem diferir em centavos da tabela oficial.
+    estimada: true,
+    valores: [
+      824.49, 866.1, 975.19, 1137.06, 1231.33, 1257.78, 1489.07, 1550.29,
+      1744.67, 2689.62,
+    ],
+  },
+  {
     vigencia: "2025-12",
     descricao: "Mensalidades de dezembro/2025",
     // Valores-de-Mensalidade-por-Faixa-Etaria-20251212-links-atualizados.pdf

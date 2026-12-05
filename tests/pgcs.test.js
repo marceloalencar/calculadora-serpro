@@ -16,6 +16,7 @@ const contracheque = {
   idadeSerpros: 27,
   checkAlimentacao: true,
   pessoasOdontologico: 1,
+  periodo: "2026-05",
 };
 
 describe("arredondamento", () => {
