@@ -12,7 +12,7 @@ export function formatarMinutos(minutos) {
 
 /**
  * Valor das horas extras.
- * Hora normal = remuneração (salário + GHA + GFE + GFC) / divisor (200).
+ * Hora normal = remuneração (salário + GHA + GTS + GFE + GFC) / divisor (200).
  * Valor = hora normal × (1 + adicional) × minutos / 60, arredondado só
  * no final (é o que confere com o contracheque).
  */

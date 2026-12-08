@@ -231,3 +231,16 @@ export const horaExtra = {
     { chave: "minutosHoraExtra100", percentual: 100 },
   ],
 };
+
+// Gratificação por Tempo de Serviço (GTS): quinquênios do PGCS (item 6.4
+// do capítulo 6) para os admitidos de 09/09/2022 a 16/10/2024 (ACT
+// 2025/2027, cláusula 58ª, B): 5% do salário nominal a cada 5 anos de
+// efetivo exercício, cumulativos, até 35%. Admitidos até 08/09/2022 têm
+// anuênio (não simulado); a partir de 17/10/2024, nenhum adicional (C).
+// O texto do PGCS não está no Portal da Transparência: os percentuais são
+// os reproduzidos pelo SINDPPD/RS. Nenhum contracheque com GTS foi
+// conferido (o 1º quinquênio só vence em 09/2027).
+export const gts = {
+  percentualPorQuinquenio: 5,
+  maximoQuinquenios: 7, // 7 × 5% = 35%
+};

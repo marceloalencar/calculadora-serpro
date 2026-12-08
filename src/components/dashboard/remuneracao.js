@@ -24,6 +24,14 @@ export default function Remuneracao({ remuneracao }) {
           colorClass="text-emerald-600"
         />
 
+        {remuneracao.gts && remuneracao.gts !== "0,00" && (
+          <CardItem
+            title={`GTS (${remuneracao.gtsPerc}%):`}
+            value={`R$ ${remuneracao.gts}`}
+            colorClass="text-emerald-600"
+          />
+        )}
+
         <CardItem
           title={`GFE (${remuneracao.gfeIndex}):`}
           value={`R$ ${remuneracao.gfe}`}

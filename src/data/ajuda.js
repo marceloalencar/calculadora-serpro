@@ -17,6 +17,10 @@ const FONTES = {
     rotulo: "Lei nº 15.270/2025 (redução do IR)",
     url: "https://planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15270.htm",
   },
+  act: {
+    rotulo: "ACT 2025/2027 do Serpro (Portal da Transparência Serpro)",
+    url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/acordo-coletivo-de-trabalho-act/act-serpro-2025-27_assinado.pdf",
+  },
   pplr: {
     rotulo: "PPLR no Portal da Transparência Serpro (ACT e relatórios)",
     url: "https://www.transparencia.serpro.gov.br/acesso-a-informacao/servidores/programa-de-participacao-nos-lucros-ou-resultados-pplr",
@@ -45,6 +49,11 @@ export const ajuda = {
     texto:
       "Gratificação por qualificação (GHA no contracheque), calculada como percentual do salário base: Classe I 15%, Classe II 20% e Classe III 25%.",
     fonte: FONTES.tabelaSalarial,
+  },
+  percentualGts: {
+    texto:
+      "Gratificação por Tempo de Serviço (GTS), os quinquênios do PGCS: 5% do salário nominal a cada 5 anos de efetivo exercício, até 35% (item 6.4 do capítulo 6 do PGCS). Vale para quem foi admitido de 09/09/2022 a 16/10/2024 (ACT 2025/2027, cláusula 58ª): ex.: admissão em 10/2022 = 5% a partir de 10/2027. Admitidos até 08/09/2022 têm anuênio (não simulado); a partir de 17/10/2024, não há adicional. Meses de contrato suspenso não contam. A GTS entra na remuneração (horas extras, férias, 13º, Serpros, INSS, IR e FGTS). Estimativa: nenhum contracheque com GTS foi conferido.",
+    fonte: FONTES.act,
   },
   gfe: {
     texto:
@@ -116,7 +125,7 @@ export const ajuda = {
   },
   minutosHoraExtra50: {
     texto:
-      "Minutos de hora extra com adicional de 50%. Valor da hora = (salário + GHA + GFE + GFC) ÷ 200; com o adicional, × 1,5. Incide INSS, IR e FGTS; não entra na base do Serpros nem do sindicato. A hora extra é paga no mês seguinte, com a remuneração do mês em que foi feita: escolha o período e o nível daquele mês. Ex.: 483 min = 8h03.",
+      "Minutos de hora extra com adicional de 50%. Valor da hora = (salário + GHA + GTS + GFE + GFC) ÷ 200; com o adicional, × 1,5. Incide INSS, IR e FGTS; não entra na base do Serpros nem do sindicato. A hora extra é paga no mês seguinte, com a remuneração do mês em que foi feita: escolha o período e o nível daquele mês. Ex.: 483 min = 8h03.",
   },
   minutosHoraExtra100: {
     texto:

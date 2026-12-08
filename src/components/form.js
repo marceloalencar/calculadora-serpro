@@ -52,6 +52,7 @@ export default function CalcForm({ parametros, atualizar }) {
     pplrFaltas,
     pplrLucro,
     pplrForaDaFolha,
+    percentualGts,
   } = parametros;
   const mensal = folha !== "decimoTerceiro";
   const periodoAtual = pgcs.periodos.find((p) => p.inicio === periodo);
@@ -141,6 +142,21 @@ export default function CalcForm({ parametros, atualizar }) {
             >
               {pgcs.gratificaoes.map((value) => (
                 <option key={value}>{value}</option>
+              ))}
+            </select>
+          </Campo>
+
+          <Campo id="percentualGts" rotulo="GTS">
+            <select
+              id="percentualGts"
+              className={classeSelect}
+              onChange={(e) => atualizar({ percentualGts: Number(e.target.value) })}
+              value={percentualGts ?? 0}
+            >
+              {pgcs.percentuaisGts.map((value) => (
+                <option key={value} value={value}>
+                  {value}%
+                </option>
               ))}
             </select>
           </Campo>

@@ -22,6 +22,10 @@ export class PGCS {
     this.gfc = carreira.gfc;
     this.periodos = periodos;
     this.percentualSindicatoPadrao = dados.sindicato.percentual;
+    this.percentuaisGts = Array.from(
+      { length: dados.gts.maximoQuinquenios + 1 },
+      (_, n) => n * dados.gts.percentualPorQuinquenio
+    );
 
     this.calculadora = new Calculadora();
     this.planoSaude = new PlanoSaude();
@@ -66,6 +70,7 @@ export class PGCS {
     pplrFaltas = "",
     pplrLucro = "",
     pplrForaDaFolha = false,
+    percentualGts = 0,
     // Uso interno: força outra tabela de carreira (cálculo do retroativo)
     _carreira,
   }) {
@@ -87,6 +92,7 @@ export class PGCS {
         mediaVariaveis13,
         adiantamento13,
         avos13,
+        percentualGts,
         dadosDoMes,
         carreira,
       });
@@ -135,6 +141,9 @@ export class PGCS {
     const gratificao = arredondar(
       this.calculadora.calcularGratificacao(classe, base)
     );
+    //GTS (quinquênio do PGCS): % do salário nominal do mês
+    const percGts = normalizarGts(percentualGts);
+    const gts = arredondar((base * percGts) / 100);
 
     if (checkAlimentacao) {
       deducaoAlimentacao = arredondar(
@@ -170,7 +179,7 @@ export class PGCS {
     }
 
     // Remuneração fixa: base do Serpros e do valor da hora extra
-    const remuneracaoFixa = arredondar(base + gratificao + gfe + gfc);
+    const remuneracaoFixa = arredondar(base + gratificao + gts + gfe + gfc);
 
     //HORAS EXTRAS
     const minutosPorAdicional = {
@@ -203,7 +212,7 @@ export class PGCS {
     });
     // Verbas fixas descontado o salário de férias (dias trabalhados)
     const trabalhado = descontarDiasDeFerias(
-      { base, gratificao, gfe, gfc },
+      { base, gratificao, gts, gfe, gfc },
       ferias.salarioFerias
     );
     // 1/3 e reflexo das HE têm IR à parte; o abono pecuniário é isento
@@ -270,6 +279,7 @@ export class PGCS {
         checkSindicato,
         percentualSindicato,
         periodo,
+        percentualGts,
       },
     });
     const brutoComRetroativo = arredondar(totalBruto + retroativo.proventos);
@@ -365,6 +375,11 @@ export class PGCS {
           rotulo: "Gratificação (GHA)",
           valor: trabalhado.gratificao,
           regra: `${classe}: ${formatarPercentual(gratificacaoPerc)} do salário base`,
+        },
+        {
+          rotulo: "Gratificação por tempo de serviço (GTS)",
+          valor: trabalhado.gts,
+          regra: regraGts(percGts),
         },
         { rotulo: "GFE", valor: trabalhado.gfe, regra: `Função nível ${gfeIndex}` },
         { rotulo: "GFC", valor: trabalhado.gfc, regra: `Função nível ${gfcIndex}` },
@@ -569,6 +584,8 @@ export class PGCS {
         liquido: f(liquido),
         gratificao: f(gratificao),
         gratificacaoPerc: gratificacaoPerc * 100,
+        gts: f(gts),
+        gtsPerc: percGts,
         gfe: f(gfe),
         gfeIndex: gfeIndex,
         gfc: f(gfc),
@@ -629,6 +646,7 @@ export class PGCS {
       mensal: {
         base,
         gratificao,
+        gts,
         gfe,
         gfc,
         inss: dadosInss.valor,
@@ -686,6 +704,7 @@ export class PGCS {
     const verbas = [
       ["provento", "salário", "base"],
       ["provento", "gratificação (GHA)", "gratificao"],
+      ["provento", "GTS", "gts"],
       ["provento", "GFE", "gfe"],
       ["provento", "GFC", "gfc"],
       ["desconto", "INSS", "inss"],
@@ -755,6 +774,7 @@ export class PGCS {
     mediaVariaveis13,
     adiantamento13,
     avos13,
+    percentualGts,
     dadosDoMes,
     carreira,
   }) {
@@ -773,7 +793,9 @@ export class PGCS {
     gfe = arredondar(gfe);
     gfc = arredondar(gfc);
     const gratificao = arredondar(this.calculadora.calcularGratificacao(classe, base));
-    const remuneracaoMensal = arredondar(base + gratificao + gfe + gfc);
+    const percGts = normalizarGts(percentualGts);
+    const gts = arredondar((base * percGts) / 100);
+    const remuneracaoMensal = arredondar(base + gratificao + gts + gfe + gfc);
     // Meses trabalhados no ano (15 dias ou mais contam como mês inteiro)
     const avos = Math.min(Math.max(Math.floor(Number(avos13) || 12), 1), 12);
     const remuneracao = arredondar((remuneracaoMensal * avos) / 12);
@@ -832,7 +854,9 @@ export class PGCS {
         {
           rotulo: "13º salário",
           valor: remuneracao,
-          regra: `Salário R$ ${f(base)} + GHA R$ ${f(gratificao)} + GFE R$ ${f(gfe)}` +
+          regra: `Salário R$ ${f(base)} + GHA R$ ${f(gratificao)}` +
+            (gts > 0 ? ` + GTS R$ ${f(gts)}` : "") +
+            ` + GFE R$ ${f(gfe)}` +
             (gfc > 0 ? ` + GFC R$ ${f(gfc)}` : "") +
             (avos < 12 ? ` = R$ ${f(remuneracaoMensal)} × ${avos}/12` : ""),
         },
@@ -907,6 +931,8 @@ export class PGCS {
         liquido: f(liquido),
         gratificao: f(gratificao),
         gratificacaoPerc: this.calculadora.p_gratificacao[classe] * 100,
+        gts: f(gts),
+        gtsPerc: percGts,
         gfe: f(gfe),
         gfeIndex,
         gfc: f(gfc),
@@ -949,6 +975,25 @@ export class PGCS {
   _formatNumber(value) {
     return formatarNumero(value);
   }
+}
+
+// GTS: múltiplo de 5%, de 0% a 35%
+function normalizarGts(percentual) {
+  const { percentualPorQuinquenio, maximoQuinquenios } = dados.gts;
+  const quinquenios = Math.min(
+    Math.max(Math.round((Number(percentual) || 0) / percentualPorQuinquenio), 0),
+    maximoQuinquenios
+  );
+  return quinquenios * percentualPorQuinquenio;
+}
+
+// Regra da linha de GTS: quinquênios e o percentual
+function regraGts(percentual) {
+  const quinquenios = percentual / dados.gts.percentualPorQuinquenio;
+  return (
+    `${quinquenios} quinquênio${quinquenios > 1 ? "s" : ""} (${quinquenios * 5} anos): ` +
+    `${percentual}% do salário nominal`
+  );
 }
 
 // Regra da linha de PPLR: valor integral e proporção de dias e faltas

@@ -26,6 +26,9 @@ automatizados.
   e variável.
 - **Folhas especiais:** férias (com venda de dias e média de horas
   extras), 13º salário (1ª e 2ª parcelas) e PPLR.
+- **Gratificação por Tempo de Serviço (GTS):** quinquênio do PGCS (5% do
+  salário a cada 5 anos, até 35%) para quem foi admitido de 09/09/2022 a
+  16/10/2024 (ACT 2025/2027, cláusula 58ª).
 - **Horas extras** a 50% e 100%, contribuição sindical e outros descontos.
 - **Reajuste hipotético e retroativo** pagos com atraso.
 - **Períodos de referência:** cada período usa as tabelas vigentes naquele

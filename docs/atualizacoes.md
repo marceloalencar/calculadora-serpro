@@ -59,6 +59,11 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
 - **Não mudam com o ACT** (mesmo arquivo): percentuais da GHA por classe,
   divisor das horas extras, participação de 8% no auxílio-alimentação e
   percentual do sindicato. Só revise se o ACT disser algo.
+- **GTS** (`gts`, mesmo arquivo): quinquênio do PGCS, 5% a cada 5 anos,
+  até 35%, para admitidos de 09/09/2022 a 16/10/2024 (cláusula 58ª do
+  ACT). O empregado escolhe o percentual. Quando sair o 1º contracheque
+  com GTS (a partir de 09/2027), confira o valor e as incidências e
+  transforme-o em teste.
 
 ### VRS do Serpros
 

@@ -39,4 +39,5 @@ export const parametrosPadrao = {
   pplrFaltas: "",
   pplrLucro: "",
   pplrForaDaFolha: false,
+  percentualGts: 0,
 };
