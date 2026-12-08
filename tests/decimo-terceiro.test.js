@@ -179,3 +179,51 @@ describe("contracheque de 06/2026: 1ª parcela do 13º (101-A, GFE 12)", () => {
     expect(linha(r, "13º salário - 1ª parcela")).toBe(6142.82);
   });
 });
+
+describe("contracheque 13/2024: 13º proporcional e contribuição de risco", () => {
+  // 101-A, GFE 12, Serpros 15% (adesão aos 27 anos). Remuneração de
+  // 8.578,84 + 1.286,83 + 1.127,90 = 10.993,57. O contracheque paga 11/12
+  // (10.077,44) e desconta 1/12 (916,13): a base é 10/12 = 9.161,31.
+  // A 1ª parcela foi paga com as tabelas de maio/2023: 10.547,41 ÷ 2.
+  const r = calcular({
+    folha: "decimoTerceiro",
+    periodo: "2024-12",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    percentualSerpros: 15,
+    idadeSerpros: 27,
+    avos13: 10,
+    adiantamento13: 5273.71,
+  });
+
+  it.each([
+    ["13º salário", 9161.31],
+    ["INSS sobre o 13º", 908.85],
+    ["IR sobre o 13º", 1138.03],
+    ["Serpros - contribuição básica (13º)", 91.61],
+    ["Serpros - contribuição variável (13º)", 748.53],
+    ["Serpros - contribuição de risco (13º)", 15.86],
+    ["Desconto do adiantamento (1ª parcela)", 5273.71],
+  ])("%s: R$ %f", (rotulo, valor) => {
+    expect(linha(r, rotulo)).toBe(valor);
+  });
+
+  it("líquido: 10.077,44 − 9.092,72 = R$ 984,72", () => {
+    expect(r.remuneracao.liquido).toBe("984,72");
+  });
+
+  it("sem risco no 13º depois da suspensão (04/2025)", () => {
+    const s = calcular({
+      folha: "decimoTerceiro",
+      periodo: "2025-12",
+      nivel: 101,
+      degrau: "A",
+      classe: "Classe I",
+      percentualSerpros: 15,
+      idadeSerpros: 27,
+    });
+    expect(linha(s, "Serpros - contribuição de risco (13º)")).toBeUndefined();
+  });
+});

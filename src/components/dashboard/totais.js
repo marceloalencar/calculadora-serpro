@@ -7,8 +7,8 @@ export default function Totais({ valores }) {
     { rotulo: "Descontos", valor: valores.descontos, cor: "text-red-600" },
     { rotulo: "Líquido", valor: valores.liquido, cor: "text-sky-700" },
     {
-      rotulo: "Líquido + alimentação",
-      valor: valores.recebido,
+      rotulo: "Alimentação (cartão)",
+      valor: valores.alimentacao,
       cor: "text-sky-700",
     },
   ];

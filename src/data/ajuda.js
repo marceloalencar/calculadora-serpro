@@ -63,7 +63,15 @@ export const ajuda = {
   },
   alimentacao: {
     texto:
-      "Auxílio-alimentação (R$ 1.375,44 a partir de 05/2026; R$ 1.308,50 antes), pago à parte e sem incidência de IR ou INSS. Há desconto de 8% em folha (TIQUETE ALIMENTACAO-8%).",
+      "Auxílio-alimentação: 24 tíquetes por mês (jornada de 5 dias por semana, cláusula 66ª do ACT) × valor facial: R$ 57,31 a partir de 05/2026 (R$ 1.375,44); R$ 54,52 antes (R$ 1.308,48). Pago à parte no cartão, sem IR nem INSS, inclusive nas férias. Há desconto de 8% em folha (TIQUETE ALIMENTACAO-8%). Os 24 tíquetes extras de dezembro ficam no campo ao lado. Não incluído: o tíquete \"hora extra\" de 50% após 3 horas extras (§ 7º).",
+  },
+  cotaNegocial: {
+    texto:
+      "Contribuição para o custeio das entidades sindicais pela negociação do ACT (cota negocial): 50% de um salário-dia, descontado uma única vez, no 2º mês depois da assinatura do acordo. Vale para todos, sindicalizados ou não, salvo quem apresentou oposição por escrito ao sindicato no prazo de 20 dias. Foi descontada em 12/2024 (ACT 2024/2025: 8.578,84 ÷ 30 × 50% = R$ 142,98) e em 12/2025 (ACT 2025/2027, cláusula 69ª: 9.121,02 ÷ 30 × 50% = R$ 152,02). Não é dedutível do IR.",
+  },
+  tiquetesDezembro: {
+    texto:
+      "Em dezembro, o Serpro credita mais 24 tíquetes, numa única remessa, a quem estava com contrato ativo na assinatura do ACT (cláusula 66ª, § 6º). Os 8% também são descontados sobre eles: no contracheque de 12/2025, 2 × 104,68 = R$ 209,36.",
   },
   sindicato: {
     texto:
@@ -88,7 +96,7 @@ export const ajuda = {
     fonte: FONTES.planoSaude,
   },
   odontologico: {
-    texto: "Plano odontológico PAS: o empregado paga 50% da mensalidade de cada pessoa (titular e dependentes): R$ 5,33 desde 08/2025 (mensalidade de R$ 10,66) e R$ 5,04 de 08/2024 a 07/2025 (metade de R$ 10,09 = 5,045; na folha, o meio centavo vai para o centavo par). O reajuste é anual, em agosto. Informe quantas pessoas usam o plano; 0 = não usa. Agregados pagam a mensalidade integral, o que o simulador não considera.",
+    texto: "Plano odontológico PAS: o empregado paga 50% da mensalidade de cada pessoa (titular e dependentes): R$ 5,33 desde 08/2025 (mensalidade de R$ 10,66), R$ 5,04 da folha de 09/2024 a 07/2025 (metade de R$ 10,09 = 5,045; na folha, o meio centavo vai para o centavo par) e R$ 5,00 antes disso (metade de R$ 9,99). O reajuste é anual, em agosto. Informe quantas pessoas usam o plano; 0 = não usa. Agregados pagam a mensalidade integral, o que o simulador não considera.",
     fonte: FONTES.planoSaude,
   },
   serpros: {
@@ -103,7 +111,7 @@ export const ajuda = {
   },
   idadeSerpros: {
     texto:
-      "Idade na adesão ao plano, usada na contribuição de risco. Essa contribuição está suspensa pela Serpros, então hoje a idade não altera o valor.",
+      "Idade na adesão ao plano, usada na contribuição de risco (taxa por idade sobre o salário de contribuição e sobre o que excede 14 VRS). A contribuição foi descontada até 03/2025 e está suspensa pela Serpros desde 04/2025, então a partir daí a idade não altera o valor.",
     fonte: FONTES.serpros,
   },
   minutosHoraExtra50: {
@@ -116,7 +124,7 @@ export const ajuda = {
   },
   retroativoMeses: {
     texto:
-      "Quando o acordo coletivo é assinado depois da data-base (maio), a folha continua com a tabela antiga e a diferença é paga depois, de uma vez. Cada verba do retroativo é a diferença mensal entre o valor novo e o antigo vezes os meses em atraso; Serpros, sindicato e tíquete são acertados do mesmo jeito. O IR incide sobre tudo no mês do pagamento. Não há prazo fixo: o atraso depende de quando o acordo é assinado (em 2025 foram 5 meses). Meses com férias têm parte do retroativo tributada à parte, o que o simulador não separa.",
+      "Quando o acordo coletivo é assinado depois da data-base (maio), a folha continua com a tabela antiga e a diferença é paga depois, de uma vez. Cada verba do retroativo é a diferença mensal entre o valor novo e o antigo vezes os meses em atraso; Serpros, sindicato e tíquete são acertados do mesmo jeito. O IR incide sobre tudo no mês do pagamento. Não há prazo fixo: o atraso depende de quando o acordo é assinado (em 2024 e em 2025 foram 5 meses). Meses com férias têm parte do retroativo tributada à parte, o que o simulador não separa.",
   },
   folha: {
     texto:
@@ -141,6 +149,14 @@ export const ajuda = {
   primeiraParcela13: {
     texto:
       "Adiantamento de metade do 13º (salário + GHA + GFE + GFC) ÷ 2, sem descontos: INSS, Serpros e IR do 13º ficam para a 2ª parcela. Em 2025 e 2026 foi pago em junho. Ex.: R$ 12.285,63 ÷ 2 = 6.142,815 → R$ 6.142,82 (06/2026): na folha, o meio centavo vai para o centavo par (em 06/2025, 5.496,785 → R$ 5.496,78).",
+  },
+  diasTrabalhados: {
+    texto:
+      "Para o mês de admissão ou de desligamento: salário, GHA, GFE, GFC e auxílio-alimentação × dias ÷ 30. Em branco = mês inteiro. Ex.: admissão em 19/02/2024 = 12 dias: 8.230,68 × 12/30 = R$ 3.292,27. O auxílio-alimentação vem em tíquetes inteiros: 24 × 12/30 = 9,6 → 10 tíquetes × R$ 49,20 = R$ 492,00 (desconto de 8% = R$ 39,36).",
+  },
+  avos13: {
+    texto:
+      "Meses do ano com 15 dias ou mais de trabalho (avos). O 13º é proporcional: remuneração × meses ÷ 12. Em branco = 12 (ano inteiro). Ex.: no 13º de 2024, 10/12 de R$ 10.993,57 = R$ 9.161,31 (o contracheque mostrou 11/12 nos proventos e 1/12 nos descontos).",
   },
   mediaVariaveis13: {
     texto:

@@ -32,12 +32,21 @@ describe("escolha da tabela por vigência", () => {
 describe("tabelas de cada período", () => {
   it.each([
     ["2026-05", 9587.1, 1260.46, 1375.44, 571.7, 8475.55, true],
-    ["2026-01", 9121.02, 1199.18, 1308.5, 549.13, 8475.55, true],
-    ["2025-12", 9121.02, 1199.18, 1308.5, 549.13, 8157.41, false],
-    ["2025-10", 9121.02, 1199.18, 1308.5, 549.13, 8157.41, false],
+    ["2026-01", 9121.02, 1199.18, 1308.48, 549.13, 8475.55, true],
+    ["2025-12", 9121.02, 1199.18, 1308.48, 549.13, 8157.41, false],
+    ["2025-10", 9121.02, 1199.18, 1308.48, 549.13, 8157.41, false],
     // Até 09/2025 a folha ainda usava as tabelas de maio/2024
     ["2025-09", 8578.84, 1127.9, 1230.72, 549.13, 8157.41, false],
     ["2025-05", 8578.84, 1127.9, 1230.72, 549.13, 8157.41, false],
+    ["2025-04", 8578.84, 1127.9, 1230.72, 521.39, 8157.41, false],
+    ["2025-01", 8578.84, 1127.9, 1230.72, 521.39, 8157.41, false],
+    ["2024-12", 8578.84, 1127.9, 1230.72, 521.39, 7786.02, false],
+    // ACT 2024/2025 assinado em 10/2024: até 09/2024, tabelas de maio/2023
+    ["2024-10", 8578.84, 1127.9, 1230.72, 521.39, 7786.02, false],
+    ["2024-09", 8230.68, 1082.13, 1180.8, 521.39, 7786.02, false],
+    ["2024-05", 8230.68, 1082.13, 1180.8, 521.39, 7786.02, false],
+    ["2024-02", 8230.68, 1082.13, 1180.8, 505.08, 7786.02, false],
+    ["2024-01", 8230.68, 1082.13, 1180.8, 505.08, 7786.02, false],
   ])(
     "%s: salário 101-A %f, GFE 12 %f, alimentação %f, VRS %f, teto INSS %f",
     (inicio, salario, gfe12, alimentacao, vrs, tetoInss, comReducao) => {
@@ -448,5 +457,378 @@ describe("contracheques de 12/2024 e 06/2025: plano de saúde de R$ 608,56", () 
       idadesDependentesPlano: [26],
     });
     expect(r.deducoes.planoSaude).toBe("608,56");
+  });
+});
+
+describe("tabelas de 2024", () => {
+  it("IR: tabela de 05/2023 em 01/2024 e da Lei 14.848 de 02/2024 a 04/2025", () => {
+    expect(dadosDoPeriodo("2024-01").tributos.irrf.descontoSimplificado).toBe(528.0);
+    expect(dadosDoPeriodo("2024-02").tributos.irrf.descontoSimplificado).toBe(564.8);
+    expect(dadosDoPeriodo("2025-01").tributos.irrf.descontoSimplificado).toBe(564.8);
+    expect(dadosDoPeriodo("2025-05").tributos.irrf.descontoSimplificado).toBe(607.2);
+  });
+
+  it("IR da PLR: isenção de 7.407,11 (01/2024), 7.640,80 (02/2024) e 8.214,40 (05/2025)", () => {
+    const isencao = (p) => dadosDoPeriodo(p).tributos.plr.faixas[0].ate;
+    expect(isencao("2024-01")).toBe(7407.11);
+    expect(isencao("2024-05")).toBe(7640.8);
+    expect(isencao("2025-04")).toBe(7640.8);
+    expect(isencao("2025-05")).toBe(8214.4);
+  });
+
+  it("contribuição de risco do Serpros até 03/2025, suspensa desde 04/2025", () => {
+    expect(dadosDoPeriodo("2025-01").riscoSuspenso).toBe(false);
+    expect(dadosDoPeriodo("2025-04").riscoSuspenso).toBe(true);
+  });
+
+  it("odontológico: R$ 5,00 até a folha de 08/2024 e R$ 5,04 a partir de 09/2024", () => {
+    expect(odontologicoVigente("2024-08")).toBe(5.0);
+    expect(odontologicoVigente("2024-09")).toBe(5.04);
+  });
+
+  it("tabelas de maio/2023 têm todos os níveis e funções", () => {
+    const { carreira } = dadosDoPeriodo("2024-01");
+    expect(Object.keys(carreira.tabelaSalarial)).toHaveLength(22);
+    expect(carreira.tabelaSalarial[122].B).toBe(21210.05);
+    expect(carreira.gfe).toHaveLength(41);
+    expect(carreira.gfc).toHaveLength(16);
+  });
+
+  it("10/2024: retroativo de 5 meses compara com as tabelas de maio/2023", () => {
+    const d = dadosDoPeriodo("2024-10");
+    expect(d.periodo.retroativo.meses).toBe(5);
+    expect(d.carreiraAnterior.tabelaSalarial[101].A).toBe(8230.68);
+    const r = calcular({
+      periodo: "2024-10",
+      nivel: 101,
+      degrau: "A",
+      classe: "Classe I",
+      retroativoMeses: 5,
+    });
+    // 5 × (8.578,84 − 8.230,68) = 1.740,80
+    const salario = r.detalhamento.proventos.find((l) => l.rotulo === "Retroativo - salário");
+    expect(salario.valor).toBe(1740.8);
+  });
+});
+
+describe("contracheque de 03/2024 completo (101-A, período 02/2024 a 04/2024)", () => {
+  // Titular e dependente de 24 a 28 anos no plano de saúde, só o titular
+  // no odontológico, Serpros 15% com adesão aos 27 anos (risco ainda cobrado).
+  const r = calcular({
+    periodo: "2024-02",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    idade: 27,
+    idadesDependentesPlano: [25],
+    pessoasOdontologico: 1,
+    percentualSerpros: 15,
+    idadeSerpros: 27,
+  });
+  const linha = (rotulo) =>
+    [...r.detalhamento.proventos, ...r.detalhamento.descontos]
+      .filter((l) => l.rotulo.startsWith(rotulo))
+      .reduce((t, l) => Math.round((t + l.valor) * 100) / 100, 0);
+
+  it.each([
+    ["Salário base", 8230.68],
+    ["Gratificação (GHA)", 1234.6],
+    ["Auxílio-alimentação (participação)", 94.46],
+    ["Serpros - contribuição variável", 813.7],
+    ["INSS", 908.85],
+    ["Serpros - contribuição de risco", 17.81],
+    ["Imposto de Renda (IRRF)", 1202.32],
+    ["Plano odontológico (PAS)", 5.0],
+    ["Serpros - contribuição básica", 94.65],
+    ["Plano de saúde (PAS)", 569.24],
+  ])("%s: R$ %f", (rotulo, valor) => {
+    expect(linha(rotulo)).toBe(valor);
+  });
+
+  it("líquido: 9.465,28 − 3.706,03 = R$ 5.759,25", () => {
+    expect(r.remuneracao.liquido).toBe("5.759,25");
+  });
+});
+
+describe("contracheque de 10/2024: ACT 2024/2025 com retroativo de 05 a 09/2024", () => {
+  // 101-A, GFE 12, sindicato 1,5%, Serpros 15% (adesão aos 27 anos),
+  // titular e dependente no plano de saúde e no odontológico.
+  const base = {
+    periodo: "2024-10",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    checkSindicato: true,
+    percentualSerpros: 15,
+    idadeSerpros: 27,
+    idade: 27,
+    idadesDependentesPlano: [25],
+    pessoasOdontologico: 2,
+  };
+  const linhas = (r) =>
+    Object.fromEntries(
+      [...r.detalhamento.proventos, ...r.detalhamento.descontos].map((l) => [l.rotulo, l.valor])
+    );
+  const mes = linhas(calcular({ ...base, retroativoMeses: 5 }));
+
+  it.each([
+    ["Salário base", 8578.84],
+    ["Gratificação (GHA)", 1286.83],
+    ["GFE", 1127.9],
+    ["Retroativo - salário", 1740.8],
+    ["Retroativo - gratificação (GHA)", 261.15],
+    ["Retroativo - tíquete 8%", 20.0],
+    ["INSS", 908.85],
+    ["Serpros - contribuição básica", 109.94],
+    ["Serpros - contribuição variável", 1023.37],
+    ["Serpros - contribuição de risco", 23.45],
+    ["Plano odontológico (PAS)", 10.08],
+    ["Auxílio-alimentação (participação)", 98.46],
+    ["Contribuição sindical", 128.68],
+  ])("%s: R$ %f", (rotulo, valor) => {
+    expect(mes[rotulo]).toBe(valor);
+  });
+
+  it("plano de saúde ainda com a participação de 12/2023: 2 × 284,62 = 569,24", () => {
+    expect(mes["Plano de saúde (PAS) - titular"] + mes["Plano de saúde (PAS) - dependente 1"]).toBe(569.24);
+  });
+
+  // Neste contracheque, GFE e sindicato entram em só 4 dos 5 meses do
+  // retroativo (GFE 183,08 = 4 × 45,77; sindicato 20,88 = 4 × 5,22). O
+  // simulador usa os mesmos meses para todas as verbas; somando 1 mês sem
+  // GFE e sindicato com 4 meses com eles, os acertos do Serpros conferem.
+  it("acertos com 1 mês sem GFE e sindicato + 4 meses com eles", () => {
+    const comGfe = linhas(calcular({ ...base, retroativoMeses: 4 }));
+    const semGfe = linhas(
+      calcular({ ...base, gfeIndex: 0, checkSindicato: false, retroativoMeses: 1 })
+    );
+    const soma = (rotulo) =>
+      Math.round(((comGfe[rotulo] ?? 0) + (semGfe[rotulo] ?? 0)) * 100) / 100;
+    expect(soma("Retroativo - GFE")).toBe(183.08);
+    expect(soma("Retroativo - sindicato")).toBe(20.88);
+    expect(soma("Retroativo - Serpros básica")).toBe(21.89);
+    expect(soma("Retroativo - Serpros variável")).toBe(327.78);
+    // O acerto do risco no contracheque é 9,35; esta soma dá 9,06
+    // (1,66 + 4 × 1,85). Os riscos pagos de 05 a 09/2024 foram conferidos
+    // nos contracheques (17,12 e 4 × 21,60) e batem com o simulador, assim
+    // como o risco novo de 10/2024 (23,45): a folha recalculou os meses
+    // atrasados com um total 0,29 maior (112,87 em vez de 112,58), por uma
+    // regra que não foi identificada.
+  });
+
+  it("IR com os valores do contracheque: R$ 2.061,34", () => {
+    // Tributáveis: 8.578,84 + 1.286,83 + 1.127,90 + 1.740,80 + 261,15 + 183,08
+    // (o reembolso de assistência médica de R$ 400,00 não é tributável).
+    // Serpros: 109,94 + 1.023,37 + 23,45 + 21,89 + 327,78 + 9,35 = 1.515,78
+    const ir = calcularIRRF(
+      { rendimentos: 13178.6, inss: 908.85, previdenciaComplementar: 1515.78 },
+      dadosDoPeriodo("2024-10").tributos
+    );
+    expect(ir.valor).toBe(2061.34);
+  });
+});
+
+describe("contracheque de 02/2024: mês de admissão (12 dias)", () => {
+  const r = calcular({
+    periodo: "2024-02",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    diasTrabalhados: 12,
+  });
+  const linha = (rotulo) =>
+    [...r.detalhamento.proventos, ...r.detalhamento.descontos].find((l) => l.rotulo === rotulo)
+      ?.valor;
+
+  it.each([
+    ["Salário base", 3292.27],
+    ["Gratificação (GHA)", 493.84],
+    ["INSS", 353.15],
+    // Desconto simplificado de 02/2024 (564,80): só fecha com a tabela nova
+    ["Imposto de Renda (IRRF)", 101.76],
+    // 24 × 12/30 = 9,6 → 10 tíquetes × 49,20 = 492,00; 8% = 39,36
+    ["Auxílio-alimentação (participação)", 39.36],
+  ])("%s: R$ %f", (rotulo, valor) => {
+    expect(linha(rotulo)).toBe(valor);
+  });
+
+  it("com a tabela de 01/2024 o IR seria R$ 118,32", () => {
+    const jan = calcular({ periodo: "2024-01", nivel: 101, degrau: "A", classe: "Classe I", diasTrabalhados: 12 });
+    expect(jan.deducoes.irpf).toBe("118,32");
+  });
+});
+
+describe("contracheque de 12/2025: tíquetes extras de dezembro", () => {
+  // 101-A, GFE 12, sindicato 1,5%, Serpros 5%, plano (titular 29 e
+  // dependente 27 anos), odontológico para os dois. Consignado (2.596,68) e
+  // coparticipação (115,48) em "outros".
+  const r = calcular({
+    periodo: "2025-12",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    checkSindicato: true,
+    percentualSerpros: 5,
+    idadeSerpros: 27,
+    idade: 29,
+    idadesDependentesPlano: [27],
+    pessoasOdontologico: 2,
+    tiquetesDezembro: true,
+    outrosDescontos: 2596.68 + 115.48,
+  });
+
+  it("custeio sindical do ACT: 50% de um salário-dia = R$ 152,02", () => {
+    const l = r.detalhamento.descontos.find((d) => d.rotulo.startsWith("Custeio sindical"));
+    expect(l.valor).toBe(152.02);
+  });
+
+  it("sem custeio sindical para quem apresentou oposição ou fora de 12/2025", () => {
+    const semCota = (p) =>
+      calcular(p).detalhamento.descontos.some((d) => d.rotulo.startsWith("Custeio sindical"));
+    expect(semCota({ periodo: "2025-12", cotaNegocial: false })).toBe(false);
+    expect(semCota({ periodo: "2026-01" })).toBe(false);
+  });
+
+  it("12/2024 (ACT 2024/2025): 8.578,84 ÷ 30 ÷ 2 = R$ 142,98", () => {
+    const l = calcular({ periodo: "2024-12", nivel: 101, degrau: "A" }).detalhamento.descontos.find(
+      (d) => d.rotulo.startsWith("Custeio sindical")
+    );
+    expect(l.valor).toBe(142.98);
+  });
+
+  it.each([
+    ["inss", "951,62"],
+    ["irpf", "1.911,42"],
+    ["serpros", "481,65"], // 116,88 + 364,77
+    ["planoSaude", "737,66"],
+    ["planoOdontologico", "10,66"],
+    ["sindicato", "136,82"],
+    // 104,68 do mês + 104,68 dos 24 tíquetes extras
+    ["deducaoAlimentacao", "209,36"],
+  ])("%s: R$ %s", (chave, valor) => {
+    expect(r.deducoes[chave]).toBe(valor);
+  });
+
+  it("líquido: 11.688,35 − 7.303,37 = R$ 4.384,98", () => {
+    expect(r.remuneracao.liquido).toBe("4.384,98");
+  });
+
+  it("crédito no cartão: 2 × 1.308,48", () => {
+    expect(r.valores.alimentacao).toBe(2616.96);
+  });
+});
+
+describe("contracheque de 05/2024: VRS novo, tabelas de maio/2023", () => {
+  // 101-A, sem GFE e sem sindicato, Serpros 15% (adesão aos 27 anos),
+  // titular e dependente no plano e no odontológico.
+  const r = calcular({
+    periodo: "2024-05",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    percentualSerpros: 15,
+    idadeSerpros: 27,
+    idade: 27,
+    idadesDependentesPlano: [25],
+    pessoasOdontologico: 2,
+  });
+  const linha = (rotulo) =>
+    [...r.detalhamento.proventos, ...r.detalhamento.descontos]
+      .filter((l) => l.rotulo.startsWith(rotulo))
+      .reduce((t, l) => Math.round((t + l.valor) * 100) / 100, 0);
+
+  it.each([
+    ["Salário base", 8230.68],
+    ["Gratificação (GHA)", 1234.6],
+    ["Auxílio-alimentação (participação)", 94.46],
+    // VRS de 521,39 já em 05/2024: 15% × (9.465,28 − 8 × 521,39)
+    ["Serpros - contribuição variável", 794.12],
+    ["INSS", 908.85],
+    // 0,1116% × 9.465,28 + 0,3027% × (9.465,28 − 14 × 521,39)
+    ["Serpros - contribuição de risco", 17.12],
+    ["Imposto de Renda (IRRF)", 1207.9],
+    ["Plano odontológico (PAS)", 10.0],
+    ["Serpros - contribuição básica", 94.65],
+    ["Plano de saúde (PAS)", 569.24],
+  ])("%s: R$ %f", (rotulo, valor) => {
+    expect(linha(rotulo)).toBe(valor);
+  });
+});
+
+describe("contracheque de 06/2024: GFE 12 e 1ª parcela do 13º", () => {
+  const r = calcular({
+    periodo: "2024-05",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    checkSindicato: true,
+    percentualSerpros: 15,
+    idadeSerpros: 27,
+    idade: 27,
+    idadesDependentesPlano: [25],
+    pessoasOdontologico: 2,
+    primeiraParcela13: true,
+    outrosDescontos: 447.47, // consignado
+  });
+  const linha = (rotulo) =>
+    [...r.detalhamento.proventos, ...r.detalhamento.descontos]
+      .filter((l) => l.rotulo.startsWith(rotulo))
+      .reduce((t, l) => Math.round((t + l.valor) * 100) / 100, 0);
+
+  it.each([
+    ["Salário base", 8230.68],
+    ["Gratificação (GHA)", 1234.6],
+    ["GFE", 1082.13],
+    ["Auxílio-alimentação (participação)", 94.46],
+    ["Contribuição sindical", 123.46],
+    // A 1ª parcela do 13º não entra no IR do mês
+    ["Imposto de Renda (IRRF)", 1456.64],
+    ["Plano odontológico (PAS)", 10.0],
+    ["Plano de saúde (PAS)", 569.24],
+    ["Serpros - contribuição variável", 956.44],
+    ["INSS", 908.85],
+    // Mesmo valor usado como "pago" no acerto do retroativo de 10/2024
+    ["Serpros - contribuição de risco", 21.6],
+    ["Serpros - contribuição básica", 105.47],
+  ])("%s: R$ %f", (rotulo, valor) => {
+    expect(linha(rotulo)).toBe(valor);
+  });
+
+  // O contracheque traz 5.273,71 de 1ª parcela (10.547,41 ÷ 2 = 5.273,705).
+  // O empate vai para o centavo par em 2025 (5.496,785 → 5.496,78) e em
+  // 2026 (6.142,815 → 6.142,82), mas não aqui: o simulador dá 5.273,70.
+  it("1ª parcela: R$ 5.273,70 no simulador (contracheque: R$ 5.273,71)", () => {
+    expect(linha("13º salário - 1ª parcela")).toBe(5273.7);
+  });
+});
+
+describe("contracheque de 09/2024: odontológico reajustado e tabelas de maio/2023", () => {
+  const r = calcular({
+    periodo: "2024-09",
+    nivel: 101,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    checkSindicato: true,
+    percentualSerpros: 15,
+    idadeSerpros: 27,
+    idade: 27,
+    idadesDependentesPlano: [25],
+    pessoasOdontologico: 2,
+  });
+
+  it.each([
+    ["planoOdontologico", "10,08"], // 2 × 5,04 (em 08/2024 ainda era 2 × 5,00)
+    ["irpf", "1.456,64"],
+    ["inss", "908,85"],
+    ["serpros", "1.083,51"], // 105,47 + 956,44 + 21,60
+    ["planoSaude", "569,24"],
+    ["sindicato", "123,46"],
+    ["deducaoAlimentacao", "94,46"],
+  ])("%s: R$ %s", (chave, valor) => {
+    expect(r.deducoes[chave]).toBe(valor);
   });
 });

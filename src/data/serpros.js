@@ -12,6 +12,9 @@ export const historicoVrs = [
   // Confere com contracheque de 04/2026 (contribuição variável de 5% = R$ 364,77)
   { vigencia: "2025-05", valor: 549.13 },
   { vigencia: "2024-05", valor: 521.39 },
+  // Atualizado para R$ 505,08 em maio/2023 (notícia do Serpros de 17/05/2023).
+  // Confere com contracheque de 03/2024: variável de 15% = R$ 813,70.
+  { vigencia: "2023-05", valor: 505.08 },
 ];
 
 export function vrsVigente(competencia) {
@@ -28,8 +31,17 @@ export const percentualBasico = 0.01;
 export const multiploVrsVariavel = 8;
 export const percentualVariavelMaximo = 15;
 
-// Contribuição de risco temporariamente suspensa pela Serpros
-export const riscoSuspenso = true;
+// Contribuição de risco: suspensa pela Serpros a partir de 01/04/2025
+// (prorrogada até 31/03/2027). Até 03/2025 era descontada todo mês.
+// Contracheque de 03/2024, adesão aos 27 anos, salário de contribuição
+// 9.465,28: 0,1116% × 9.465,28 + 0,3027% × (9.465,28 − 14 × 505,08) = 17,81.
+export const riscoSuspensoDesde = "2025-04";
+
+/** A contribuição de risco está suspensa na competência? (sem competência: hoje) */
+export function riscoSuspensoEm(competencia) {
+  return !competencia || competencia >= riscoSuspensoDesde;
+}
+
 export const multiploVrsRisco = 14;
 
 // Taxas de risco por idade na adesão (índice 0 = 18 anos ... 47 = 65 anos)

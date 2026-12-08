@@ -22,7 +22,9 @@ export default function CalcForm({ parametros, atualizar }) {
     gfcIndex,
     dependentes,
     checkAlimentacao,
+    tiquetesDezembro,
     checkSindicato,
+    cotaNegocial,
     percentualSindicato,
     outrosDescontos,
     idade,
@@ -35,6 +37,7 @@ export default function CalcForm({ parametros, atualizar }) {
     reajuste,
     periodo,
     retroativoMeses,
+    diasTrabalhados,
     folha,
     diasFerias,
     diasFeriasPeriodo,
@@ -43,6 +46,7 @@ export default function CalcForm({ parametros, atualizar }) {
     primeiraParcela13,
     mediaVariaveis13,
     adiantamento13,
+    avos13,
     pplrAno,
     pplrDias,
     pplrFaltas,
@@ -50,7 +54,8 @@ export default function CalcForm({ parametros, atualizar }) {
     pplrForaDaFolha,
   } = parametros;
   const mensal = folha !== "decimoTerceiro";
-  const retroativo = pgcs.periodos.find((p) => p.inicio === periodo)?.retroativo;
+  const periodoAtual = pgcs.periodos.find((p) => p.inicio === periodo);
+  const retroativo = periodoAtual?.retroativo;
 
   return (
     <form onSubmit={(e) => e.preventDefault()} className="mt-8">
@@ -82,6 +87,22 @@ export default function CalcForm({ parametros, atualizar }) {
               <option value="decimoTerceiro">13º salário (2ª parcela)</option>
             </select>
           </Campo>
+
+          {mensal && (
+            <Campo id="diasTrabalhados" rotulo="Dias trabalhados no mês">
+              <input
+                id="diasTrabalhados"
+                type="number"
+                min={1}
+                max={30}
+                step={1}
+                placeholder="30"
+                className={classeInput}
+                onChange={(e) => atualizar({ diasTrabalhados: e.target.value })}
+                value={diasTrabalhados}
+              />
+            </Campo>
+          )}
         </Secao>
 
         <Secao titulo="Carreira" subtitulo="Posição na tabela salarial">
@@ -173,6 +194,17 @@ export default function CalcForm({ parametros, atualizar }) {
               />
             </Campo>
           )}
+
+          {mensal && checkAlimentacao && (
+            <Campo id="tiquetesDezembro" rotulo="Tíquetes extras (dez.)">
+              <input
+                id="tiquetesDezembro"
+                type="checkbox"
+                checked={Boolean(tiquetesDezembro)}
+                onChange={() => atualizar({ tiquetesDezembro: !tiquetesDezembro })}
+              />
+            </Campo>
+          )}
         </Secao>
 
         {mensal && (
@@ -194,6 +226,7 @@ export default function CalcForm({ parametros, atualizar }) {
           <DecimoTerceiroForm
             mediaVariaveis13={mediaVariaveis13}
             adiantamento13={adiantamento13}
+            avos13={avos13}
             atualizar={atualizar}
           />
         )}
@@ -271,6 +304,17 @@ export default function CalcForm({ parametros, atualizar }) {
               </Campo>
             )}
 
+            {periodoAtual?.cotaNegocial && (
+              <Campo id="cotaNegocial" rotulo="Custeio sindical do ACT">
+                <input
+                  id="cotaNegocial"
+                  type="checkbox"
+                  checked={Boolean(cotaNegocial)}
+                  onChange={() => atualizar({ cotaNegocial: !cotaNegocial })}
+                />
+              </Campo>
+            )}
+
             <Campo id="outrosDescontos" rotulo="Outros (R$)" largura="w-32">
               <input
                 id="outrosDescontos"
@@ -313,7 +357,7 @@ export default function CalcForm({ parametros, atualizar }) {
               />
               <p className="mt-1 text-xs text-gray-500">
                 {retroativo
-                  ? `Neste período: ${retroativo.descricao}. Em 2025 foram ${retroativo.meses} meses.`
+                  ? `Neste período: ${retroativo.descricao} (${retroativo.meses} meses).`
                   : "Estimativa: o atraso depende de quando o acordo for assinado."}
               </p>
             </Campo>

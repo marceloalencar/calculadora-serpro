@@ -39,14 +39,23 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
   próximo acordo vale a partir de maio/2027.
 - **Atraso na assinatura:** se o ACT for assinado depois de maio, a folha
   continua com a tabela antiga e a nova entra no mês em que a folha mudar,
-  com o retroativo pago de uma vez. Em 2025 a folha mudou em **10/2025**
-  (5 meses de retroativo). Nesse caso:
+  com o retroativo pago de uma vez. Em 2024 (ACT assinado em 17/10/2024,
+  depois da greve) e em 2025 a folha mudou em **outubro** (5 meses de
+  retroativo). Nesse caso:
   - a entrada nova em `tabelasCarreira` usa como `vigencia` o mês em que a
     folha passou a usá-la (ex.: `"2025-10"`), não maio;
   - o período desse mês recebe `retroativo: { meses, tabelaAnterior,
     descricao }` em `src/data/periodos.js`.
 - **Fonte:** Portal da Transparência do Serpro → Servidores → Carreiras
   (tabelas salariais e série histórica); texto do ACT.
+- **Auxílio-alimentação:** 24 tíquetes por mês × valor facial (cláusula
+  66ª do ACT). Guarde o valor facial em `tiquete` e o mensal em
+  `alimentacao` (24 × `tiquete`). No mês de admissão ou desligamento, o
+  número de tíquetes é proporcional aos dias (24 × dias ÷ 30, arredondado).
+- **Cota negocial (custeio sindical):** 50% de um salário-dia, descontada
+  uma vez no 2º mês após a assinatura do ACT (12/2024 e 12/2025; ACT
+  2025/2027, cláusula 69ª). A cada novo ACT, marque o período desse mês com `cotaNegocial`
+  em `src/data/periodos.js`.
 - **Não mudam com o ACT** (mesmo arquivo): percentuais da GHA por classe,
   divisor das horas extras, participação de 8% no auxílio-alimentação e
   percentual do sindicato. Só revise se o ACT disser algo.
@@ -54,11 +63,13 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
 ### VRS do Serpros
 
 - **Arquivo:** `src/data/serpros.js` (`historicoVrs`).
-- **Quando:** **maio**, reajuste pelo INPC (R$ 549,13 em 05/2025 e
-  R$ 571,70 em 05/2026).
+- **Quando:** **maio**, reajuste pelo INPC (R$ 505,08 em 05/2023,
+  R$ 521,39 em 05/2024, R$ 549,13 em 05/2025 e R$ 571,70 em 05/2026).
 - **Fonte:** site do Serpros, notícia "Valor de Referência do PS-II".
 - **Atenção:** a contribuição de risco está suspensa (`riscoSuspenso`);
-  ela aparece nos contracheques de 2024 e pode voltar.
+  ela foi descontada até 03/2025 (`riscoSuspensoDesde`, em
+  `src/data/serpros.js`; prorrogada até 03/2027) e pode voltar. Se voltar,
+  troque a constante por uma lista com vigências.
 
 ### INSS
 
@@ -70,9 +81,10 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
 ### IR mensal e IR da PLR
 
 - **Arquivo:** `src/data/tributos.js` (campos `irrf` e `plr`).
-- **Quando:** só quando muda a lei. Houve mudanças em 05/2025 (nova
-  tabela mensal) e em 01/2026 (redução da Lei 15.270/2025). A tabela da
-  PLR acompanha as mudanças da tabela mensal (a atual vale desde 05/2025).
+- **Quando:** só quando muda a lei. Houve mudanças em 05/2023, 02/2024
+  e 05/2025 (novas tabelas mensais) e em 01/2026 (redução da Lei
+  15.270/2025). A tabela da PLR acompanha as mudanças da tabela mensal (a
+  atual vale desde 05/2025).
 - **Fonte:** Receita Federal, tabelas do IRPF e de tributação da PLR.
 
 ### Plano de saúde (PAS/Serpro)
@@ -83,7 +95,8 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
   tabela; até a tabela sair, use os valores estimados (tabela anterior ×
   índice) com `estimada: true`, como em 12/2026 (+10,13%).
 - **Participação do Serpro e valor mínimo** (`tabelasParticipacao`): por
-  faixa de nível. Mudou em **09/2025** e em **12/2025**.
+  faixa de nível. Mudou em **12/2023**, **12/2024**, **09/2025** e
+  **12/2025**.
 - **Fonte:** site do PAS/Serpro → Regulamentos (PDFs "Valores de
   mensalidade por faixas etárias" e "Valores de participação").
 - **Atenção:** confira com um contracheque. Na tabela de 12/2024, a folha
@@ -94,7 +107,8 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
 - **Arquivo:** `src/data/plano-saude.js` (`tabelasOdontologico`).
 - **Quando:** reajuste anual com efeitos em **1º de agosto**. A folha pode
   aplicar o valor só no mês seguinte (em 2024, na folha de setembro).
-- **Valores:** R$ 9,99 até 07/2024, R$ 10,09 de 08/2024 a 07/2025 e
+- **Valores:** R$ 9,99 até a folha de 08/2024, R$ 10,09 da folha de
+  09/2024 a 07/2025 e
   R$ 10,66 a partir de 08/2025, por beneficiário. O empregado paga 50% de
   cada pessoa; o meio centavo vai para o centavo par (5,045 → 5,04).
 - **Fonte:** comunicados da Superintendência de Pessoas na intranet
@@ -130,6 +144,8 @@ divergir:
 - **Arredondamento:** meio centavo vai para o centavo par (arredondamento
   bancário). Nas férias, o valor do dia é truncado em 4 casas.
 - **INSS:** cada faixa truncada nos centavos. **FGTS:** truncado.
-- **Serpros:** básica de 1%; variável sobre o que excede 8 VRS.
+- **Serpros:** básica de 1%; variável sobre o que excede 8 VRS; risco
+  (enquanto não suspenso) também no 13º e nos acertos do retroativo.
+- **13º proporcional:** remuneração × avos ÷ 12 (contracheque 13/2024).
 - **Férias, 13º e PPLR:** IR calculado à parte (veja os comentários em
   `src/service/pgcs.js` e `src/service/ferias.js`).

@@ -101,6 +101,17 @@ export const tabelasParticipacao = [
       { ateNivel: 122, participacao: 304.64, minimo: 118.84 },
     ],
   },
+  {
+    vigencia: "2023-12",
+    descricao: "Participação do Serpro de dezembro/2023",
+    // 2023-Valores-de-Participacao-do-SERPRO-no-Custeio-de-Mensalidades-impactomedica-final.pdf
+    // Confere com contracheque de 03/2024: titular e dependente de 24 a 28
+    // anos = 2 × (640,13 − 355,51) = 569,24.
+    grupos: [
+      { ateNivel: 104, participacao: 355.51, minimo: 101.38 },
+      { ateNivel: 122, participacao: 284.95, minimo: 111.16 },
+    ],
+  },
 ];
 
 export function tabelasPlano(competencia) {
@@ -118,9 +129,10 @@ export const tabelasOdontologico = [
   // 01/08/2025. Contracheque com titular + 1 dependente: R$ 10,66.
   { vigencia: "2025-08", integral: 10.66 },
   // Comunicado de 11/09/2024: reajuste de 1,026% (+R$ 0,10), efeitos a
-  // partir de 01/08/2024, na folha de 09/2024. Contracheque de 06/2025 com
-  // titular + 1 dependente: 2 × 5,04 = R$ 10,08.
-  { vigencia: "2024-08", integral: 10.09 },
+  // partir de 01/08/2024, mas aplicado na folha de 09/2024 (a vigência aqui
+  // é o mês da folha). Contracheque de 06/2025 com titular + 1 dependente:
+  // 2 × 5,04 = R$ 10,08.
+  { vigencia: "2024-09", integral: 10.09 },
   // Valor anterior (10,09 − 0,10). Contracheque de 03/2024: R$ 5,00.
   { vigencia: "2023-08", integral: 9.99 },
 ];

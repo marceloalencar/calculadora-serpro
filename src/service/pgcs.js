@@ -40,15 +40,18 @@ export class PGCS {
     percentualSerpros,
     idadeSerpros,
     checkAlimentacao,
+    tiquetesDezembro = false,
     pessoasOdontologico = 0,
     dependentes = 0,
     checkSindicato = false,
+    cotaNegocial = true,
     percentualSindicato = dados.sindicato.percentual,
     outrosDescontos = 0,
     minutosHoraExtra50 = 0,
     minutosHoraExtra100 = 0,
     periodo,
     retroativoMeses = 0,
+    diasTrabalhados = "",
     diasFerias = 0,
     diasFeriasPeriodo = 0,
     diasFeriasVendidos = 0,
@@ -57,6 +60,7 @@ export class PGCS {
     folha = "mensal",
     mediaVariaveis13 = 0,
     adiantamento13 = "",
+    avos13 = "",
     pplrAno = "",
     pplrDias = "",
     pplrFaltas = "",
@@ -66,7 +70,7 @@ export class PGCS {
     _carreira,
   }) {
     const dadosDoMes = dadosDoPeriodo(periodo);
-    const { periodo: dadosPeriodo, tributos: tabela, vrs } = dadosDoMes;
+    const { periodo: dadosPeriodo, tributos: tabela, vrs, riscoSuspenso } = dadosDoMes;
     const carreira = _carreira ?? dadosDoMes.carreira;
 
     if (folha === "decimoTerceiro") {
@@ -82,6 +86,7 @@ export class PGCS {
         dependentes,
         mediaVariaveis13,
         adiantamento13,
+        avos13,
         dadosDoMes,
         carreira,
       });
@@ -113,6 +118,20 @@ export class PGCS {
     gfe = arredondar(gfe);
     gfc = arredondar(gfc);
     alimentacao = arredondar(alimentacao);
+
+    // Mês incompleto (admissão ou desligamento): verbas × dias ÷ 30.
+    // Contracheque do mês de admissão (02/2024, 12 dias): 8.230,68 × 12/30
+    // = 3.292,27 e GHA 15% = 493,84. O auxílio-alimentação vem em tíquetes
+    // inteiros: 24 × 12/30 = 9,6 → 10 tíquetes × 49,20 = 492,00 (8% = 39,36).
+    const dias = Math.min(Math.max(Math.floor(Number(diasTrabalhados) || 30), 1), 30);
+    if (dias < 30) {
+      const proporcional = (valor) => arredondar((valor * dias) / 30);
+      base = proporcional(base);
+      gfe = proporcional(gfe);
+      gfc = proporcional(gfc);
+      const tiquetes = Math.round((dados.tiquetesPorMes * dias) / 30);
+      alimentacao = arredondar((alimentacao * tiquetes) / dados.tiquetesPorMes);
+    }
     const gratificao = arredondar(
       this.calculadora.calcularGratificacao(classe, base)
     );
@@ -122,6 +141,15 @@ export class PGCS {
         this.calculadora.calcularDeducaoAlimentacao(alimentacao)
       );
     }
+    // Tíquetes extras de dezembro (cláusula 66ª, § 6º): mais 24 tíquetes,
+    // também com 8% de participação (contracheque de 12/2025: 2 × 104,68).
+    const extraDezembro =
+      checkAlimentacao && tiquetesDezembro
+        ? arredondar((carreira.tiquete ?? alimentacao / dados.tiquetesPorMes) * dados.tiquetesPorMes)
+        : 0;
+    const deducaoExtraDezembro = arredondar(
+      this.calculadora.calcularDeducaoAlimentacao(extraDezembro)
+    );
 
     //Plano saude
     if (idade !== undefined && idade !== "") {
@@ -195,6 +223,7 @@ export class PGCS {
         percentualSerpros,
         salarioContribuicao: remuneracaoFixa,
         vrs,
+        riscoSuspenso,
       });
       dadosSerpros = {
         contribuicaoBasica: arredondar(calculo.contribuicaoBasica),
@@ -213,6 +242,13 @@ export class PGCS {
     const descontoSindicato = checkSindicato
       ? arredondar(base * (percSindicato / 100))
       : 0;
+
+    //COTA NEGOCIAL (custeio sindical do ACT): desconto único, no 2º mês
+    // depois da assinatura do acordo, de 50% de um salário-dia, salvo
+    // oposição do empregado (ACT 2025/2027, cláusula 69ª, § 9º).
+    // Contracheque de 12/2025: 9.121,02 ÷ 30 × 50% = 152,02.
+    const descontoCotaNegocial =
+      cotaNegocial && dadosPeriodo.cotaNegocial ? arredondar(base / 30 / 2) : 0;
 
     //OUTROS (consignado etc.)
     const descontoOutros = arredondar(Math.max(Number(outrosDescontos) || 0, 0));
@@ -300,10 +336,12 @@ export class PGCS {
       adiantamentoPplr +
       inss +
       deducaoAlimentacao +
+      deducaoExtraDezembro +
       decontoPlanoSaude +
       descontoOdontologico +
       descontoSerpros +
       descontoSindicato +
+      descontoCotaNegocial +
       descontoOutros +
       retroativo.serpros +
       retroativo.descontosSemTributos
@@ -320,6 +358,7 @@ export class PGCS {
           valor: trabalhado.base,
           regra:
             `Nível ${nivel}-${degrau}` +
+            (dias < 30 ? ` (${dias}/30 dias)` : "") +
             (trabalhado.base !== base ? ` (R$ ${f(base)} − salário de férias)` : ""),
         },
         {
@@ -432,10 +471,20 @@ export class PGCS {
           valor: deducaoAlimentacao,
           regra: `8% de R$ ${f(alimentacao)}`,
         },
+        extraDezembro > 0 && {
+          rotulo: "Auxílio-alimentação extra de dezembro (participação)",
+          valor: deducaoExtraDezembro,
+          regra: `8% de R$ ${f(extraDezembro)} (24 tíquetes extras)`,
+        },
         checkSindicato && {
           rotulo: "Contribuição sindical",
           valor: descontoSindicato,
           regra: `${percSindicato.toLocaleString("pt-BR")}% do salário base`,
+        },
+        descontoCotaNegocial > 0 && {
+          rotulo: "Custeio sindical do ACT (cota negocial)",
+          valor: descontoCotaNegocial,
+          regra: `50% de um salário-dia (R$ ${f(base)} ÷ 30 ÷ 2), ${dadosPeriodo.cotaNegocial}`,
         },
         descontoOutros > 0 && {
           rotulo: "Outros descontos",
@@ -482,6 +531,9 @@ export class PGCS {
           : []),
         ...(pplr ? informacoesPplr(pplr, dadosIrPplr, pplrForaDaFolha, f) : []),
         { rotulo: "Auxílio-alimentação (pago à parte)", valor: `R$ ${f(alimentacao)}` },
+        ...(extraDezembro > 0
+          ? [{ rotulo: "Tíquetes extras de dezembro (crédito à parte)", valor: `R$ ${f(extraDezembro)}` }]
+          : []),
         {
           rotulo: `FGTS (${formatarPercentual(tabela.fgts)}, depositado pela empresa)`,
           valor: `R$ ${f(fgts)}`,
@@ -534,7 +586,7 @@ export class PGCS {
         irFerias: f(irFerias),
         irPplr: f(irPplr),
         adiantamentoPplr: f(adiantamentoPplr),
-        deducaoAlimentacao: f(deducaoAlimentacao),
+        deducaoAlimentacao: f(deducaoAlimentacao + deducaoExtraDezembro),
         inss: f(inss),
         planoSaude: f(decontoPlanoSaude),
         planoOdontologico: f(descontoOdontologico),
@@ -552,12 +604,11 @@ export class PGCS {
       },
 
       outros: {
-        alimentacao: f(alimentacao),
+        alimentacao: f(alimentacao + extraDezembro),
         fgts: f(fgts),
         fgtsPerc: tabela.fgts * 100,
       },
 
-      totais: f(liquido + alimentacao),
       vigenciaTributos: tabela.descricao,
       periodo: dadosPeriodo,
 
@@ -570,8 +621,7 @@ export class PGCS {
         retroativo: retroativo.proventos,
         descontos: totalDeducoes,
         liquido,
-        alimentacao,
-        recebido: liquido + alimentacao,
+        alimentacao: alimentacao + extraDezembro,
         fgts,
       },
       detalhamento,
@@ -584,6 +634,7 @@ export class PGCS {
         inss: dadosInss.valor,
         serprosBasica: dadosSerpros?.contribuicaoBasica ?? 0,
         serprosVariavel: dadosSerpros?.contribuicaoVariavel ?? 0,
+        serprosRisco: dadosSerpros?.contribuicaoRisco ?? 0,
         sindicato: descontoSindicato,
         deducaoAlimentacao,
         alimentacao,
@@ -640,6 +691,7 @@ export class PGCS {
       ["desconto", "INSS", "inss"],
       ["desconto", "Serpros básica", "serprosBasica"],
       ["desconto", "Serpros variável", "serprosVariavel"],
+      ["desconto", "Serpros risco", "serprosRisco"],
       ["desconto", "sindicato", "sindicato"],
       ["desconto", "tíquete 8%", "deducaoAlimentacao"],
     ];
@@ -682,10 +734,13 @@ export class PGCS {
   /**
    * Folha do 13º salário (2ª parcela, paga em dezembro). Confere com o
    * contracheque 13/2025 (101-A, GFE 12, Serpros 5%):
-   *   13º = remuneração (salário + GHA + GFE + GFC) + média de variáveis
+   *   13º = remuneração (salário + GHA + GFE + GFC) × avos ÷ 12
+   *         + média de variáveis
    *   INSS e Serpros (básica e variável) sobre o 13º, calculados à parte
    *   IR exclusivo na fonte, sem desconto simplificado, com a redução da
    *   Lei 15.270 a partir de 2026; desconta a 1ª parcela já paga.
+   * Até 03/2025 a contribuição de risco do Serpros também incidia sobre o
+   * 13º (contracheque 13/2024: R$ 15,86 sobre 10/12 da remuneração).
    */
   _calcularDecimoTerceiro({
     nivel,
@@ -699,10 +754,11 @@ export class PGCS {
     dependentes,
     mediaVariaveis13,
     adiantamento13,
+    avos13,
     dadosDoMes,
     carreira,
   }) {
-    const { periodo: dadosPeriodo, tributos: tabela, vrs } = dadosDoMes;
+    const { periodo: dadosPeriodo, tributos: tabela, vrs, riscoSuspenso } = dadosDoMes;
     const f = formatarNumero;
 
     let base = this.calculadora.calcularBase(carreira.tabelaSalarial, nivel, degrau);
@@ -717,7 +773,10 @@ export class PGCS {
     gfe = arredondar(gfe);
     gfc = arredondar(gfc);
     const gratificao = arredondar(this.calculadora.calcularGratificacao(classe, base));
-    const remuneracao = arredondar(base + gratificao + gfe + gfc);
+    const remuneracaoMensal = arredondar(base + gratificao + gfe + gfc);
+    // Meses trabalhados no ano (15 dias ou mais contam como mês inteiro)
+    const avos = Math.min(Math.max(Math.floor(Number(avos13) || 12), 1), 12);
+    const remuneracao = arredondar((remuneracaoMensal * avos) / 12);
     const media = arredondar(Math.max(Number(mediaVariaveis13) || 0, 0));
     const total = arredondar(remuneracao + media);
 
@@ -737,13 +796,17 @@ export class PGCS {
         percentualSerpros,
         salarioContribuicao: total,
         vrs,
+        riscoSuspenso,
       });
       dadosSerpros = {
         contribuicaoBasica: arredondar(calculo.contribuicaoBasica),
         contribuicaoVariavel: arredondar(calculo.contribuicaoVariavel),
+        contribuicaoRisco: arredondar(calculo.contribuicaoRisco),
       };
       descontoSerpros = arredondar(
-        dadosSerpros.contribuicaoBasica + dadosSerpros.contribuicaoVariavel
+        dadosSerpros.contribuicaoBasica +
+          dadosSerpros.contribuicaoVariavel +
+          dadosSerpros.contribuicaoRisco
       );
     }
 
@@ -770,7 +833,8 @@ export class PGCS {
           rotulo: "13º salário",
           valor: remuneracao,
           regra: `Salário R$ ${f(base)} + GHA R$ ${f(gratificao)} + GFE R$ ${f(gfe)}` +
-            (gfc > 0 ? ` + GFC R$ ${f(gfc)}` : ""),
+            (gfc > 0 ? ` + GFC R$ ${f(gfc)}` : "") +
+            (avos < 12 ? ` = R$ ${f(remuneracaoMensal)} × ${avos}/12` : ""),
         },
         {
           rotulo: "13º - média de variáveis",
@@ -802,6 +866,11 @@ export class PGCS {
           rotulo: "Serpros - contribuição variável (13º)",
           valor: dadosSerpros.contribuicaoVariavel,
           regra: `${percentualSerpros || 0}% sobre o que excede 8 VRS (8 × R$ ${f(vrs)})`,
+        },
+        dadosSerpros && {
+          rotulo: "Serpros - contribuição de risco (13º)",
+          valor: dadosSerpros.contribuicaoRisco,
+          regra: `Idade na adesão: ${idadeSerpros}`,
         },
         {
           rotulo: "Desconto do adiantamento (1ª parcela)",
@@ -859,7 +928,6 @@ export class PGCS {
         resumo: f(totalDeducoes),
       },
       outros: { alimentacao: f(0), fgts: f(fgts), fgtsPerc: tabela.fgts * 100 },
-      totais: f(liquido),
       vigenciaTributos: tabela.descricao,
       periodo: dadosPeriodo,
       valores: {
@@ -872,7 +940,6 @@ export class PGCS {
         descontos: totalDeducoes,
         liquido,
         alimentacao: 0,
-        recebido: liquido,
         fgts,
       },
       detalhamento,

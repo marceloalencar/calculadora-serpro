@@ -1,7 +1,13 @@
 import * as dados from "@/data/serpros";
 
 export class Serpros {
-  calculate({ idadeSerpros, percentualSerpros, salarioContribuicao, vrs = dados.vrs }) {
+  calculate({
+    idadeSerpros,
+    percentualSerpros,
+    salarioContribuicao,
+    vrs = dados.vrs,
+    riscoSuspenso = dados.riscoSuspensoEm(),
+  }) {
     const index = this._parseIndex(idadeSerpros);
     const percentual = Math.min(
       Math.max(percentualSerpros || 0, 0),
@@ -14,7 +20,7 @@ export class Serpros {
         (percentual / 100),
       0
     );
-    const contribuicaoRisco = dados.riscoSuspenso
+    const contribuicaoRisco = riscoSuspenso
       ? 0
       : salarioContribuicao * (dados.taxaRiscoPG[index] / 100) +
         Math.max(salarioContribuicao - dados.multiploVrsRisco * vrs, 0) *

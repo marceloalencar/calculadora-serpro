@@ -29,7 +29,7 @@ automatizados.
 - **Horas extras** a 50% e 100%, contribuição sindical e outros descontos.
 - **Reajuste hipotético e retroativo** pagos com atraso.
 - **Períodos de referência:** cada período usa as tabelas vigentes naquele
-  mês (desde 05/2025), e a linha do tempo da página mostra o que mudou em
+  mês (desde 01/2024), e a linha do tempo da página mostra o que mudou em
   cada um.
 - **Comparação de simulações:** duas simulações lado a lado, com a
   diferença de cada linha do contracheque (ex.: promoção, mudança de GFC,

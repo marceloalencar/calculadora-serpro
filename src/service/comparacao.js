@@ -40,7 +40,7 @@ export function compararSimulacoes(resultado1, resultado2) {
       linha("Bruto", v1.bruto, v2.bruto, "provento"),
       linha("Descontos", v1.descontos, v2.descontos, "desconto"),
       linha("Líquido", v1.liquido, v2.liquido, "total"),
-      linha("Líquido + alimentação", v1.recebido, v2.recebido, "total"),
+      linha("Alimentação (cartão)", v1.alimentacao, v2.alimentacao, "total"),
       linha("FGTS (depositado pela empresa)", v1.fgts, v2.fgts, "info"),
     ],
     liquido: linha("Líquido", v1.liquido, v2.liquido, "total"),
