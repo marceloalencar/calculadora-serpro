@@ -138,20 +138,26 @@ total                          5.580,08
 
 ## 6. Estimativa da PPLR 2026 (paga em 2027)
 
-Com o lucro de 2026 em R$ 1,65 bilhão (o dobro do 1º semestre, R$ 824,3
-milhões), metas a 100% e 6.242 empregados internos (11/2026):
+Com o lucro de 2026 em R$ 1,71 bilhão (o lucro até o 3º trimestre,
+R$ 1.279,9 milhões, anualizado: × 4 ÷ 3), metas a 100% e 6.242
+empregados internos (11/2026):
 
 ```
-lucro ajustado    1.648,67 mi × 95% + 1,16 mi = 1.567,40 mi
-dividendo mínimo  25% = 391,85 mi
-valor total       25% = 97,96 mi
+lucro ajustado    1.706,57 mi × 95% + 1,16 mi = 1.622,40 mi
+dividendo mínimo  25% = 405,60 mi
+valor total       25% = 101,40 mi
 equivalentes      6.242 × 0,9928 = 6.197
-linear            97,96 mi × 66% ÷ 6.197 = 10.433,56
-variável          × 0,408 = 4.256,84
-total             14.690,40  (IR da PLR: 22,5% − 2.347,78 = 957,56)
+linear            101,40 mi × 66% ÷ 6.197 = 10.799,72
+variável          × 0,408 = 4.406,23
+total             15.205,95  (IR da PLR: 22,5% − 2.347,78 = 1.073,56)
 ```
+
+Evolução do lucro de 2026 nas demonstrações trimestrais: R$ 824,3
+milhões no 1º semestre e R$ 1.279,9 milhões até setembro (R$ 455,6
+milhões só no 3º trimestre). A estimativa anterior, com o dobro do
+1º semestre (R$ 1,65 bilhão), dava R$ 14.690,40.
 
 Cuidados: a divisão de 2026 ainda está em negociação (a empresa indicou
 que nenhum grupo deve receber menos que no ano anterior), o lucro do
-2º semestre pode ser menor, e o órgão controlador (SEST) pode impor
+4º trimestre pode ser diferente da média dos três primeiros, e o órgão controlador (SEST) pode impor
 outros limites. O valor exato só sai no relatório da PLR 2026.

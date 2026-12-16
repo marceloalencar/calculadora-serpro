@@ -191,7 +191,7 @@ export const ajuda = {
   },
   pplrLucro: {
     texto:
-      "Lucro líquido estimado do ano, em milhões de reais. O padrão é o dobro do lucro do 1º semestre. A estimativa da PPLR é: 25% × 25% × (95% do lucro), dividido pelos empregados do quadro interno e calibrado com o último programa publicado. O valor exato só sai no relatório da PLR, depois do balanço anual.",
+      "Lucro líquido estimado do ano, em milhões de reais. O padrão é o lucro até o 3º trimestre anualizado (× 4 ÷ 3). A estimativa da PPLR é: 25% × 25% × (95% do lucro), dividido pelos empregados do quadro interno e calibrado com o último programa publicado. O valor exato só sai no relatório da PLR, depois do balanço anual.",
     fonte: FONTES.pplr,
   },
   pplrForaDaFolha: {

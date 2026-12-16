@@ -14,9 +14,10 @@ export const programasPPLR = [
     pagamento: "06/2027 (previsão)",
     // Ainda sem relatório: o valor é estimado a partir do lucro líquido.
     estimativa: true,
-    // Lucro líquido estimado do ano (R$). Padrão: 2 × lucro do 1º semestre
-    // (R$ 824.335 mil, demonstrações do 2º trimestre de 2026).
-    lucroLiquidoEstimado: 1648670000,
+    // Lucro líquido estimado do ano (R$). Padrão: lucro até o 3º trimestre
+    // anualizado (R$ 1.279.929 mil × 4 ÷ 3, demonstrações do 3º trimestre
+    // de 2026).
+    lucroLiquidoEstimado: 1706572000,
     // Realização da reserva de reavaliação (ajuste da destinação do lucro).
     // Repete o valor de 2025 até sair o balanço.
     ajustesDividendo: 1160000,

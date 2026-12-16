@@ -92,6 +92,13 @@ describe("estimativa para ano sem relatório", () => {
     expect(p.total).toBeLessThan(15500);
   });
 
+  it("2026 com o padrão (lucro do 3º trimestre anualizado): R$ 15.205,95", () => {
+    const p = calcularPPLR({ ano: 2026 });
+    expect(p.estimativa.lucroLiquido).toBe(1706572000);
+    expect(p.integral).toEqual({ linear: 10799.72, variavel: 4406.23 });
+    expect(p.total).toBe(15205.95);
+  });
+
   it("o lucro informado muda a estimativa na proporção", () => {
     const a = calcularPPLR({ ano: 2026, lucroLiquido: 1e9 }).total;
     const b = calcularPPLR({ ano: 2026, lucroLiquido: 2e9 }).total;
