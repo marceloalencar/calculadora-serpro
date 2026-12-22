@@ -34,6 +34,7 @@ export default function CalcForm({ parametros, atualizar }) {
     idadeSerpros,
     minutosHoraExtra50,
     minutosHoraExtra100,
+    minutosSobreaviso,
     reajuste,
     periodo,
     retroativoMeses,
@@ -270,10 +271,11 @@ export default function CalcForm({ parametros, atualizar }) {
         )}
 
         {mensal && (
-          <Secao titulo="Horas extras" subtitulo="Informe a quantidade em minutos">
+          <Secao titulo="Horas extras e sobreaviso" subtitulo="Informe a quantidade em minutos">
             {[
               { id: "minutosHoraExtra50", rotulo: "50% (minutos)", valor: minutosHoraExtra50 },
               { id: "minutosHoraExtra100", rotulo: "100% (minutos)", valor: minutosHoraExtra100 },
+              { id: "minutosSobreaviso", rotulo: "Sobreaviso (minutos)", valor: minutosSobreaviso },
             ].map(({ id, rotulo, valor }) => (
               <Campo key={id} id={id} rotulo={rotulo}>
                 <input

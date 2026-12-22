@@ -60,6 +60,14 @@ export default function Remuneracao({ remuneracao }) {
           />
         )}
 
+        {remuneracao.sobreaviso !== "0,00" && (
+          <CardItem
+            title="Sobreaviso:"
+            value={`R$ ${remuneracao.sobreaviso}`}
+            colorClass="text-emerald-600"
+          />
+        )}
+
         {remuneracao.ferias !== "0,00" && (
           <CardItem
             title="Férias (1/3, abono, reflexo):"

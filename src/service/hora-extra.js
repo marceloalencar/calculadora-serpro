@@ -1,4 +1,4 @@
-import { horaExtra } from "@/data/pgcs";
+import { horaExtra, sobreaviso } from "@/data/pgcs";
 
 const arredondar = (valor) => Math.round(valor * 100) / 100;
 
@@ -31,5 +31,22 @@ export function calcularHoraExtra({
     valorHoraNormal,
     valorHoraExtra,
     valor: arredondar((valorHoraExtra * min) / 60),
+  };
+}
+
+/**
+ * Valor do sobreaviso: 33% da hora normal × minutos / 60, arredondado só
+ * no final, como na hora extra.
+ */
+export function calcularSobreaviso({ remuneracao, minutos, divisor = horaExtra.divisor }) {
+  const min = Math.max(Number(minutos) || 0, 0);
+  const valorHoraNormal = remuneracao / divisor;
+  const valorHora = valorHoraNormal * (sobreaviso.percentual / 100);
+  return {
+    minutos: min,
+    percentual: sobreaviso.percentual,
+    valorHoraNormal,
+    valorHora,
+    valor: arredondar((valorHora * min) / 60),
   };
 }

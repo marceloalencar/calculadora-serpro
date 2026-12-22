@@ -4,7 +4,8 @@
 // Desconto em folha, por pessoa (titular e cada dependente):
 //   max(mensalidade da faixa etária − participação do Serpro, valor mínimo)
 // Conferido com contracheques: 12/2025 (titular 29 + dependente 27 anos)
-// = 442,32 + 295,34 = 737,66; 04/2026 (só titular) = 442,32.
+// = 442,32 + 295,34 = 737,66; 04/2026 (só titular) = 442,32; prévia de
+// 12/2026 (só titular, 29 a 33 anos) = 487,13.
 
 import { porVigencia } from "./vigencia";
 import { arredondarFolha } from "@/util/arredondamento";
@@ -30,7 +31,8 @@ export const tabelasMensalidade = [
     // Tabela ainda não publicada. Comunicado do PAS "Reajuste anual nas
     // mensalidades": reajuste de 10,13% a partir de 01/12/2026 no plano
     // tradicional. Valores estimados: dezembro/2025 × 1,1013, arredondados
-    // ao centavo; podem diferir em centavos da tabela oficial.
+    // ao centavo; podem diferir em centavos da tabela oficial. A prévia de
+    // 12/2026 confirma só a faixa 29 – 33, já líquida da participação.
     estimada: true,
     valores: [
       824.49, 866.1, 975.19, 1137.06, 1231.33, 1257.78, 1489.07, 1550.29,
@@ -70,6 +72,19 @@ export const tabelasMensalidade = [
 // Participação do Serpro por pessoa e valor mínimo da mensalidade,
 // por faixa de nível do Analista 8h.
 export const tabelasParticipacao = [
+  {
+    vigencia: "2026-12",
+    descricao: "Participação do Serpro de dezembro/2026 (estimada)",
+    // Tabela ainda não publicada. A prévia do contracheque de 12/2026
+    // (102-A, 30 anos) desconta 487,13 = 1.137,06 − 649,93, ou seja, a
+    // participação também subiu 10,13% (590,15 × 1,1013 = 649,93). O mínimo
+    // e os níveis 105 a 122 são estimados com o mesmo índice.
+    estimada: true,
+    grupos: [
+      { ateNivel: 104, participacao: 649.93, minimo: 185.35 },
+      { ateNivel: 122, participacao: 520.93, minimo: 203.21 },
+    ],
+  },
   {
     vigencia: "2025-12",
     descricao: "Participação do Serpro de dezembro/2025",

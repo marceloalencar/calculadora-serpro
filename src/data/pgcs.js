@@ -232,6 +232,11 @@ export const horaExtra = {
   ],
 };
 
+// Sobreaviso: 33% da hora normal (mesma base e divisor da hora extra).
+// Contracheque de 12/2026 (102-A, GFE 12): 12.781,79 ÷ 200 × 33% × 6h =
+// R$ 126,54 (com 1/3 exato daria 127,82).
+export const sobreaviso = { percentual: 33 };
+
 // Gratificação por Tempo de Serviço (GTS): quinquênios do PGCS (item 6.4
 // do capítulo 6) para os admitidos de 09/09/2022 a 16/10/2024 (ACT
 // 2025/2027, cláusula 58ª, B): 5% do salário nominal a cada 5 anos de

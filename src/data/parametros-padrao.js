@@ -22,6 +22,7 @@ export const parametrosPadrao = {
   idadeSerpros: undefined,
   minutosHoraExtra50: "",
   minutosHoraExtra100: "",
+  minutosSobreaviso: "",
   reajuste: "",
   retroativoMeses: "",
   diasTrabalhados: "",

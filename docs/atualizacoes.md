@@ -57,7 +57,7 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
   2025/2027, cláusula 69ª). A cada novo ACT, marque o período desse mês com `cotaNegocial`
   em `src/data/periodos.js`.
 - **Não mudam com o ACT** (mesmo arquivo): percentuais da GHA por classe,
-  divisor das horas extras, participação de 8% no auxílio-alimentação e
+  divisor das horas extras, 33% do sobreaviso, participação de 8% no auxílio-alimentação e
   percentual do sindicato. Só revise se o ACT disser algo.
 - **GTS** (`gts`, mesmo arquivo): quinquênio do PGCS, 5% a cada 5 anos,
   até 35%, para admitidos de 09/09/2022 a 16/10/2024 (cláusula 58ª do
@@ -100,8 +100,10 @@ Toda mudança que afeta a folha também precisa de um **período** novo em
   tabela; até a tabela sair, use os valores estimados (tabela anterior ×
   índice) com `estimada: true`, como em 12/2026 (+10,13%).
 - **Participação do Serpro e valor mínimo** (`tabelasParticipacao`): por
-  faixa de nível. Mudou em **12/2023**, **12/2024**, **09/2025** e
-  **12/2025**.
+  faixa de nível. Mudou em **12/2023**, **12/2024**, **09/2025**,
+  **12/2025** e **12/2026** (estimada com o mesmo índice das mensalidades;
+  a prévia de 12/2026 confirma os níveis 101 a 104). Quando os PDFs saírem,
+  troque os valores e retire `estimada`.
 - **Fonte:** site do PAS/Serpro → Regulamentos (PDFs "Valores de
   mensalidade por faixas etárias" e "Valores de participação").
 - **Atenção:** confira com um contracheque. Na tabela de 12/2024, a folha

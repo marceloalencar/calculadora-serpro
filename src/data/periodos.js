@@ -12,7 +12,7 @@ export const periodos = [
     rotulo: "A partir de 12/2026",
     mudancas: [
       "Plano de saúde: mensalidades +10,13% (comunicado do PAS). Valores estimados até a publicação da tabela oficial",
-      "Participação do Serpro mantida em R$ 590,15 por pessoa (níveis 101 a 104): o comunicado não fala em mudança",
+      "Participação do Serpro no plano de saúde: R$ 590,15 → R$ 649,93 por pessoa (níveis 101 a 104), também +10,13%, conforme a prévia do contracheque de 12/2026. Demais níveis e valor mínimo estimados com o mesmo índice",
     ],
   },
   {

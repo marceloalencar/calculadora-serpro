@@ -53,3 +53,47 @@ describe("contracheque de 11/2026: contribuição variável do Serpros de 10%", 
     expect(ir.valor).toBe(1487.83);
   });
 });
+
+describe("prévia do contracheque de 12/2026: sobreaviso, hora extra e tíquetes extras", () => {
+  const r = pgcs.calculate({
+    nivel: 102,
+    degrau: "A",
+    classe: "Classe I",
+    gfeIndex: 12,
+    idade: 30,
+    percentualSerpros: 10,
+    idadeSerpros: 27,
+    checkAlimentacao: true,
+    tiquetesDezembro: true,
+    pessoasOdontologico: 1,
+    checkSindicato: true,
+    minutosHoraExtra50: 240,
+    minutosSobreaviso: 360,
+    periodo: "2026-12",
+  });
+
+  it.each([
+    ["hora extra 50% (4h)", r.remuneracao.horasExtras, "383,45"],
+    ["sobreaviso 33% (6h)", r.remuneracao.sobreaviso, "126,54"],
+    ["INSS", r.deducoes.inss, "988,07"],
+    ["IRRF", r.deducoes.irpf, "2.213,91"],
+    ["Serpros (127,82 + 820,82)", r.deducoes.serpros, "948,64"],
+    ["sindicato", r.deducoes.sindicato, "150,28"],
+    ["plano de saúde", r.deducoes.planoSaude, "487,13"],
+    ["plano odontológico", r.deducoes.planoOdontologico, "5,33"],
+    ["tíquete alimentação 8% (48 tíquetes)", r.deducoes.deducaoAlimentacao, "220,07"],
+  ])("%s", (_, calculado, contracheque) => {
+    expect(calculado).toBe(contracheque);
+  });
+
+  it("bruto e líquido, sem os consignados e o recálculo do 13º", () => {
+    expect(r.valores.bruto).toBe(13291.78);
+    expect(r.valores.liquido).toBe(8278.35);
+  });
+
+  it("sobreaviso aparece no detalhamento; vazio ou negativo não gera linha", () => {
+    const linha = (x) => x.detalhamento.proventos.find((p) => p.rotulo === "Sobreaviso 33%");
+    expect(linha(r).regra).toContain("6h00");
+    expect(linha(pgcs.calculate({ nivel: 102, degrau: "A", classe: "Classe I", minutosSobreaviso: -10 }))).toBeUndefined();
+  });
+});

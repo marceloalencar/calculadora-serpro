@@ -29,7 +29,7 @@ automatizados.
 - **Gratificação por Tempo de Serviço (GTS):** quinquênio do PGCS (5% do
   salário a cada 5 anos, até 35%) para quem foi admitido de 09/09/2022 a
   16/10/2024 (ACT 2025/2027, cláusula 58ª).
-- **Horas extras** a 50% e 100%, contribuição sindical e outros descontos.
+- **Horas extras** a 50% e 100%, **sobreaviso** (33%), contribuição sindical e outros descontos.
 - **Reajuste hipotético e retroativo** pagos com atraso.
 - **Períodos de referência:** cada período usa as tabelas vigentes naquele
   mês (desde 01/2024), e a linha do tempo da página mostra o que mudou em

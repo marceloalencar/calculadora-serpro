@@ -80,7 +80,7 @@ export const ajuda = {
   },
   tiquetesDezembro: {
     texto:
-      "Em dezembro, o Serpro credita mais 24 tíquetes, numa única remessa, a quem estava com contrato ativo na assinatura do ACT (cláusula 66ª, § 6º). Os 8% também são descontados sobre eles: no contracheque de 12/2025, 2 × 104,68 = R$ 209,36.",
+      "Em dezembro, o Serpro credita mais 24 tíquetes, numa única remessa, a quem estava com contrato ativo na assinatura do ACT (cláusula 66ª, § 6º). Os 8% também são descontados sobre eles: no contracheque de 12/2025, 2 × 104,68 = R$ 209,36; no de 12/2026, 8% de R$ 2.750,88 = R$ 220,07.",
   },
   sindicato: {
     texto:
@@ -92,7 +92,7 @@ export const ajuda = {
   },
   planoSaude: {
     texto:
-      "PAS/Serpro: para cada pessoa (titular e dependentes), mensalidade da faixa etária menos a participação do Serpro (desde 12/2025: R$ 590,15 até o nível 104; R$ 473,01 a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
+      "PAS/Serpro: para cada pessoa (titular e dependentes), mensalidade da faixa etária menos a participação do Serpro (desde 12/2026: R$ 649,93 até o nível 104; R$ 520,93, estimado, a partir do 105), respeitando um valor mínimo. Na folha, o plano não reduz o IR (é dedutível apenas na declaração anual).",
     fonte: FONTES.planoSaude,
   },
   idade: {
@@ -130,6 +130,10 @@ export const ajuda = {
   minutosHoraExtra100: {
     texto:
       "Minutos de hora extra com adicional de 100% (hora × 2). Mesma base e incidências da hora extra de 50%.",
+  },
+  minutosSobreaviso: {
+    texto:
+      "Minutos em sobreaviso (ADICIONAL SOBREAVISO-33%). Cada hora vale 33% da hora normal: (salário + GHA + GTS + GFE + GFC) ÷ 200 × 33%. Incide INSS, IR e FGTS; não entra na base do Serpros nem do sindicato. Ex.: 360 min (6h) com remuneração de R$ 12.781,79 = R$ 126,54 (contracheque de 12/2026).",
   },
   retroativoMeses: {
     texto:

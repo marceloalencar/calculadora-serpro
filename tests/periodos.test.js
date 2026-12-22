@@ -227,8 +227,8 @@ describe("plano de saúde por período (titular 29 anos, nível 101)", () => {
     ["2025-10", 797.95 - 456.1],
     ["2025-12", 1032.47 - 590.15],
     ["2026-05", 1032.47 - 590.15],
-    // Estimativa: dezembro/2025 + 10,13% (tabela oficial ainda não publicada)
-    ["2026-12", 1137.06 - 590.15],
+    // Prévia do contracheque de 12/2026 (1.137,06 − 649,93)
+    ["2026-12", 487.13],
   ])("%s", (periodo, esperado) => {
     const r = calcular({ periodo, nivel: 101, idade: 29 });
     const valor = r.detalhamento.descontos.find(

@@ -6,7 +6,7 @@ import { calcularFGTS, calcularINSS, calcularIRPLR, calcularIRRF } from "./tribu
 import { calcularPPLR } from "./pplr";
 import { dadosDoPeriodo, periodos } from "@/data/periodos";
 import { formatarNumero, formatarPercentual } from "@/util/formato";
-import { calcularHoraExtra, formatarMinutos } from "./hora-extra";
+import { calcularHoraExtra, calcularSobreaviso, formatarMinutos } from "./hora-extra";
 import { calcularFerias, descontarDiasDeFerias } from "./ferias";
 import { arredondarFolha } from "@/util/arredondamento";
 
@@ -53,6 +53,7 @@ export class PGCS {
     outrosDescontos = 0,
     minutosHoraExtra50 = 0,
     minutosHoraExtra100 = 0,
+    minutosSobreaviso = 0,
     periodo,
     retroativoMeses = 0,
     diasTrabalhados = "",
@@ -156,9 +157,16 @@ export class PGCS {
       checkAlimentacao && tiquetesDezembro
         ? arredondar((carreira.tiquete ?? alimentacao / dados.tiquetesPorMes) * dados.tiquetesPorMes)
         : 0;
-    const deducaoExtraDezembro = arredondar(
-      this.calculadora.calcularDeducaoAlimentacao(extraDezembro)
-    );
+    // A folha calcula os 8% sobre o total dos 48 tíquetes, numa linha só:
+    // 12/2026: 2.750,88 × 8% = 220,07 (e não 2 × 110,04 = 220,08).
+    const deducaoExtraDezembro =
+      extraDezembro > 0
+        ? arredondar(
+            arredondar(
+              this.calculadora.calcularDeducaoAlimentacao(alimentacao + extraDezembro)
+            ) - deducaoAlimentacao
+          )
+        : 0;
 
     //Plano saude
     if (idade !== undefined && idade !== "") {
@@ -199,8 +207,17 @@ export class PGCS {
       horasExtras.reduce((t, he) => t + he.valor, 0)
     );
 
-    // Bruto tributável (INSS, IR e FGTS incidem também sobre horas extras)
-    const totalBruto = arredondar(remuneracaoFixa + totalHorasExtras);
+    //SOBREAVISO
+    const sobreaviso = calcularSobreaviso({
+      remuneracao: remuneracaoFixa,
+      minutos: minutosSobreaviso,
+    });
+
+    // Bruto tributável (INSS, IR e FGTS incidem também sobre horas extras e
+    // sobreaviso)
+    const totalBruto = arredondar(
+      remuneracaoFixa + totalHorasExtras + sobreaviso.valor
+    );
 
     //FÉRIAS
     const ferias = calcularFerias({
@@ -423,6 +440,11 @@ export class PGCS {
           valor: he.valor,
           regra: `${formatarMinutos(he.minutos)} × R$ ${f(he.valorHoraExtra)} (hora R$ ${f(he.valorHoraNormal)} + ${he.percentual}%)`,
         })),
+        {
+          rotulo: `Sobreaviso ${sobreaviso.percentual}%`,
+          valor: sobreaviso.valor,
+          regra: `${formatarMinutos(sobreaviso.minutos)} × R$ ${f(sobreaviso.valorHora)} (${sobreaviso.percentual}% da hora de R$ ${f(sobreaviso.valorHoraNormal)})`,
+        },
         ...retroativo.linhas.filter((l) => l.tipo === "provento"),
       ].filter((item) => item && item.valor > 0),
 
@@ -454,7 +476,7 @@ export class PGCS {
         dadosSerpros && {
           rotulo: "Serpros - contribuição básica",
           valor: dadosSerpros.contribuicaoBasica,
-          regra: `1% de R$ ${f(remuneracaoFixa)} (sem horas extras)`,
+          regra: `1% de R$ ${f(remuneracaoFixa)} (sem horas extras nem sobreaviso)`,
         },
         dadosSerpros && {
           rotulo: "Serpros - contribuição variável",
@@ -489,7 +511,7 @@ export class PGCS {
         extraDezembro > 0 && {
           rotulo: "Auxílio-alimentação extra de dezembro (participação)",
           valor: deducaoExtraDezembro,
-          regra: `8% de R$ ${f(extraDezembro)} (24 tíquetes extras)`,
+          regra: `8% de R$ ${f(alimentacao + extraDezembro)} (48 tíquetes) − R$ ${f(deducaoAlimentacao)}`,
         },
         checkSindicato && {
           rotulo: "Contribuição sindical",
@@ -592,6 +614,7 @@ export class PGCS {
         gfcIndex: gfcIndex,
         resumo: f(brutoTotal),
         horasExtras: f(totalHorasExtras),
+        sobreaviso: f(sobreaviso.valor),
         ferias: f(extrasFerias),
         parcela13: f(parcela13),
         pplr: f(totalPplr),
@@ -632,6 +655,7 @@ export class PGCS {
       valores: {
         bruto: brutoTotal,
         horasExtras: totalHorasExtras,
+        sobreaviso: sobreaviso.valor,
         ferias: extrasFerias,
         parcela13,
         pplr: totalPplr,
@@ -939,6 +963,7 @@ export class PGCS {
         gfcIndex,
         resumo: f(total),
         horasExtras: f(0),
+        sobreaviso: f(0),
         retroativo: f(0),
         ferias: f(0),
         parcela13: f(0),
